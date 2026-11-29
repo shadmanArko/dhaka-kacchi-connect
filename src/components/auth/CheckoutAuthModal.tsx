@@ -274,7 +274,7 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
    *
    * Retyping it costs them nothing, because a pending registration lives in
    * an OTP row rather than in `customers` (see the register handler in
-   * worker/src/index.ts): `phoneOrEmailTaken` does not fire for an unverified
+   * worker/src/index.ts): `registrationBlocked` does not fire for an unverified
    * registrant, so re-submitting supersedes the pending record with a new
    * code and the newly typed password.
    */

@@ -93,6 +93,28 @@ holding the whole would-be account, and only turns that into a real
 signup (wrong number, gave up, whatever) never leaves a half-created,
 unusable account behind.
 
+**One customer row per phone number, login or not.** Some people are known
+to the business before they ever sign up: staff record their WhatsApp/phone
+orders (`POST /v1/admin/orders`), and WhatsApp contacts are imported in bulk
+(`scripts/importWhatsAppContacts.ts`). Those become _unclaimed_ rows
+(`customers.claimed_at IS NULL`, `source` = `staff` / `whatsapp_import`):
+placeholder email/DOB/address (`customers.ts`), a random password nobody
+knows, so login treats them exactly like "no such account" and doesn't count
+failed attempts against them. When that person registers normally, the
+verified registration fills in **their existing row**
+(`customersRepository.registerOrClaim`, one atomic
+`UPDATE ... WHERE phone = $1 AND claimed_at IS NULL`) instead of inserting
+a second one, so their customer id and the orders staff already recorded
+for them carry straight over. Phone is the identity key because it's the
+one thing every source agrees on, and the SMS code is what proves the
+registrant owns it; the customer id stays an opaque `cust_<uuid>` (a phone
+number can change hands, and ids end up in URLs and logs). An unclaimed row
+never blocks registration (`registrationBlocked` only counts claimed phones,
+or the email on a _different_ phone), and "forgot password" never mails a
+placeholder address, so registering is the only way to claim one, except a
+staff-created row where staff typed the person's real email, where a
+password reset also claims it (`updatePassword`).
+
 **This app generates and checks the OTP code itself - BerlinSMS only
 delivers the text.** `auth.ts` generates the 6-digit code and stores its
 SHA-256 hash (`otp_codes.code_hash`), never the raw code; `berlinSms.ts`

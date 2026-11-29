@@ -61,3 +61,34 @@ export function toPublicCustomer(customer: CustomerRecord): PublicCustomer {
     address: customer.address,
   };
 }
+
+/** How a customer row first came to exist (`customers.source`) - never
+ * changes afterwards, even once the person claims it with a login. */
+export type CustomerSource = "self_signup" | "staff" | "whatsapp_import";
+
+// Placeholders for an UNCLAIMED customer (staff-created on a phone/WhatsApp
+// order, or imported from WhatsApp contacts) - someone we know only by phone
+// and name. `customers` requires email/DOB/address NOT NULL (email is also
+// UNIQUE), so a deterministic, per-phone placeholder keeps that index happy
+// without colliding across different phone-only customers. ".internal" is
+// reserved by RFC 8375 specifically so nothing ever tries to route real mail
+// there. When the person registers, registerOrClaim overwrites all of these
+// with what they typed.
+const PLACEHOLDER_EMAIL_DOMAIN = "staff.dhakakacchi.internal";
+
+export function placeholderEmailForPhone(phone: string): string {
+  return `${phone.replace(/[^0-9]/g, "")}@${PLACEHOLDER_EMAIL_DOMAIN}`;
+}
+
+export function isPlaceholderEmail(email: string): boolean {
+  return email.toLowerCase().endsWith(`@${PLACEHOLDER_EMAIL_DOMAIN}`);
+}
+
+export const PLACEHOLDER_DATE_OF_BIRTH = "1970-01-01";
+
+export const PLACEHOLDER_ADDRESS: AddressFields = {
+  street: "N/A",
+  houseNumber: "N/A",
+  postalCode: "00000",
+  city: "N/A",
+};

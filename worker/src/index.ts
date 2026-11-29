@@ -31,7 +31,14 @@ import { createPostgresAdminUsersRepository } from "./lib/adminUsersRepository";
 import { createPostgresAdminSessionsRepository } from "./lib/adminSessionsRepository";
 import { sendOtpSms } from "./lib/berlinSms";
 import { normalizePhone } from "./lib/phone";
-import { toPublicCustomer, type AddressFields, type CustomerRecord } from "./lib/customers";
+import {
+  isPlaceholderEmail,
+  placeholderEmailForPhone,
+  PLACEHOLDER_ADDRESS,
+  PLACEHOLDER_DATE_OF_BIRTH,
+  toPublicCustomer,
+  type CustomerRecord,
+} from "./lib/customers";
 import { createPostgresCustomersRepository } from "./lib/customersRepository";
 import {
   getAvailableDeliveryDates,
@@ -443,7 +450,9 @@ v1.openapi(registerRoute, async (c) => {
   const phone = body.phone.trim();
   const email = body.email.trim().toLowerCase();
 
-  if (await customersRepository.phoneOrEmailTaken(phone, email)) {
+  // An unclaimed profile for this phone (a WhatsApp contact or staff phone
+  // order) does NOT block registration - registering is how they claim it.
+  if (await customersRepository.registrationBlocked(phone, email)) {
     return c.json(
       {
         error: "already_registered",
@@ -608,7 +617,7 @@ v1.openapi(verifyOtpRoute, async (c) => {
   }
 
   const now = new Date();
-  const customer: CustomerRecord = {
+  const registrant: CustomerRecord = {
     id: newId("cust"),
     createdAt: now.toISOString(),
     phone: otp.phone,
@@ -619,8 +628,13 @@ v1.openapi(verifyOtpRoute, async (c) => {
     passwordHash: otp.pending.passwordHash,
   };
 
+  // Phone ownership is now proven, so if staff or a WhatsApp import already
+  // created an unclaimed row for this phone, the registration fills in that
+  // row (same customer id - orders already recorded for them stay theirs)
+  // instead of creating a duplicate. Otherwise a fresh row is inserted.
+  let customer: CustomerRecord;
   try {
-    await customersRepository.insertCustomer(customer);
+    ({ customer } = await customersRepository.registerOrClaim(registrant));
   } catch (err) {
     if (isUniqueViolation(err)) {
       return c.json(
@@ -675,8 +689,12 @@ v1.openapi(loginRoute, async (c) => {
   // Same generic message whether the account doesn't exist or the password
   // was wrong - never let a login attempt reveal which phone numbers/emails
   // have an account.
+  // An unclaimed profile (WhatsApp import / staff phone order) has no login
+  // yet - treated exactly like "no such account", and deliberately without
+  // counting a failed attempt, so nobody can lock out a login that doesn't
+  // exist yet. The fix for that person is to register, which claims it.
   const customer = await customersRepository.findByPhoneOrEmail(identifier);
-  if (!customer) {
+  if (!customer || !customer.claimed) {
     return invalidCredentials();
   }
 
@@ -779,8 +797,10 @@ v1.openapi(passwordResetRequestRoute, async (c) => {
     message: "If an account exists with that email, we've sent a reset link.",
   } as const;
 
+  // A placeholder address (unclaimed WhatsApp/staff profile) can't receive
+  // mail and must never become a way into an account - registering is.
   const customer = await customersRepository.findByPhoneOrEmail(email.trim().toLowerCase());
-  if (!customer) {
+  if (!customer || isPlaceholderEmail(customer.email)) {
     return c.json(genericMessage, 200);
   }
 
@@ -1695,25 +1715,6 @@ v1Admin.openapi(adminPostPredictRoute, async (c) => {
   }
 });
 
-// Staff order entry: a phone/WhatsApp customer may not have an email or
-// date of birth on hand. `customers` requires both NOT NULL (email is also
-// UNIQUE) - a deterministic, per-phone placeholder keeps that index happy
-// without colliding across different phone-only customers; ".internal" is
-// reserved by RFC 8375 specifically so nothing ever tries to route real
-// mail there. sendConfirmationEmail already no-ops safely on any SMTP
-// failure, so a placeholder just means no confirmation email goes out for
-// that order, never a crash.
-function staffPlaceholderEmail(phone: string): string {
-  return `${phone.replace(/[^0-9]/g, "")}@staff.dhakakacchi.internal`;
-}
-const STAFF_PLACEHOLDER_DOB = "1970-01-01";
-const STAFF_PLACEHOLDER_ADDRESS: AddressFields = {
-  street: "N/A",
-  houseNumber: "N/A",
-  postalCode: "00000",
-  city: "N/A",
-};
-
 const adminCreateOrderRoute = createRoute({
   method: "post",
   path: "/orders",
@@ -1789,29 +1790,30 @@ v1Admin.openapi(adminCreateOrderRoute, async (c) => {
       id: newId("cust"),
       createdAt: new Date().toISOString(),
       phone,
-      email: input.email?.trim().toLowerCase() || staffPlaceholderEmail(phone),
+      // Staff may not have an email/DOB/address on hand - placeholders fill
+      // the NOT NULL columns (see customers.ts) until the customer registers
+      // and claims this row with their own details.
+      email: input.email?.trim().toLowerCase() || placeholderEmailForPhone(phone),
       name: input.name.trim(),
-      dateOfBirth: input.dateOfBirth ?? STAFF_PLACEHOLDER_DOB,
-      address: input.address ?? STAFF_PLACEHOLDER_ADDRESS,
+      dateOfBirth: input.dateOfBirth ?? PLACEHOLDER_DATE_OF_BIRTH,
+      address: input.address ?? PLACEHOLDER_ADDRESS,
       // A cryptographically random, never-communicated password - not a
       // "readable password" generator, same primitive a session token
-      // uses. The customer can use "forgot password" later if they ever
-      // want online login and have provided a real email.
+      // uses. The row stays unclaimed until the customer registers on the
+      // site with this phone (or resets the password via a real email).
       passwordHash: await hashPassword(generateSessionToken()),
     };
-    try {
-      await customersRepository.insertCustomer(newRecord);
-    } catch (err) {
-      if (isUniqueViolation(err)) {
-        return c.json(
-          {
-            error: "already_registered",
-            message: "A customer with this phone or email already exists — search instead.",
-          },
-          409,
-        );
-      }
-      throw err;
+    const inserted = await customersRepository.insertUnclaimedCustomer(newRecord, {
+      source: "staff",
+    });
+    if (!inserted) {
+      return c.json(
+        {
+          error: "already_registered",
+          message: "A customer with this phone or email already exists — search instead.",
+        },
+        409,
+      );
     }
     customer = newRecord;
   }

@@ -77,7 +77,19 @@ CREATE TABLE IF NOT EXISTS customers (
 
   -- Login brute-force guard (see auth.ts). Reset to 0/NULL on a successful login.
   failed_login_count    INTEGER NOT NULL DEFAULT 0,
-  locked_until          TIMESTAMPTZ
+  locked_until          TIMESTAMPTZ,
+
+  -- One row per phone, login or not (migrations-manual/0005). claimed_at
+  -- NULL = an "unclaimed" profile (staff-created on a phone/WhatsApp order,
+  -- or imported from WhatsApp contacts): placeholder email, random password
+  -- nobody knows, can't be logged into. Registering with that phone fills in
+  -- this same row (customersRepository.registerOrClaim) - same id, so orders
+  -- already recorded for the person stay theirs.
+  source                TEXT NOT NULL DEFAULT 'self_signup'
+                          CONSTRAINT customers_source_check
+                          CHECK (source IN ('self_signup', 'staff', 'whatsapp_import')),
+  claimed_at            TIMESTAMPTZ,
+  staff_notes           TEXT                            -- staff-only; never returned to the customer
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_phone ON customers(phone);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_email ON customers(email);

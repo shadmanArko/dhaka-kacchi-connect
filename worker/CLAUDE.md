@@ -87,6 +87,27 @@ phone/SMS — see [src/lib/auth.ts](./src/lib/auth.ts) for every
 OTP/session/lockout/rate-limit constant in one place, and
 [ARCHITECTURE.md](./ARCHITECTURE.md) for the full design rationale.
 
+**Customers without a login ("unclaimed").** Every phone number has at most
+one `customers` row. People known only from WhatsApp, either recorded by staff on a
+phone order or bulk-imported, get an unclaimed row (`claimed_at` NULL,
+placeholder email). When they register on the site with that phone, the
+verified signup fills in that same row: same customer id, past orders kept,
+no duplicate. Why this design: [ARCHITECTURE.md](./ARCHITECTURE.md). Columns came
+with `migrations-manual/0005_customer_claiming.sql`.
+
+To import a WhatsApp contacts CSV (header `First Name,Last Name,Phone
+Number,Last Activity Date,Notes`, numbers with a `+` country code): it is a
+dry run unless you pass `--apply`. Numbers that already belong to a
+customer are skipped, so re-running is harmless.
+
+```bash
+npm run customers:import-whatsapp -- path/to/contacts.csv           # dry run - writes nothing
+npm run customers:import-whatsapp -- path/to/contacts.csv --apply
+```
+
+On the VPS the file isn't inside the container, so pipe it in with `-`:
+`docker compose exec -T <api-service> npm run customers:import-whatsapp -- - --apply < contacts.csv`.
+
 A logged-in customer's email/phone are permanently locked once verified —
 `POST /orders` always takes them from the account, never from the request
 body. Name and address stay editable at checkout, and an edit there writes
@@ -183,6 +204,7 @@ scoped to error tracking, not full APM/tracing.
 | `scripts/weeklyDigest.ts`                                                                   | Friday-evening Telegram summary of the week's orders (cron-triggered, see below)                                       |
 | `src/lib/adminUsersRepository.ts` / `adminSessionsRepository.ts` / `adminAuthMiddleware.ts` | Admin panel auth — see below                                                                                           |
 | `scripts/createAdminUser.ts`                                                                | One-time (re-runnable) admin account creation/password reset                                                           |
+| `scripts/importWhatsAppContacts.ts` / `src/lib/whatsappContactsImport.ts`                   | Bulk-import WhatsApp contacts as unclaimed customers (dry run unless `--apply`); the CSV rules are in the lib file     |
 | `migrations-manual/`                                                                        | Additive, hand-run schema changes for a production database that already has real orders — see that directory's README |
 
 ## Admin panel
