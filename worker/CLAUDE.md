@@ -185,6 +185,7 @@ scoped to error tracking, not full APM/tracing.
 | `src/lib/ordersRepository.ts`                                                               | Reading/writing orders in Postgres                                                                                     |
 | `src/lib/customers.ts`                                                                      | Customer domain types — no database, no HTTP                                                                           |
 | `src/lib/customersRepository.ts`                                                            | Reading/writing customer accounts in Postgres                                                                          |
+| `src/lib/customerInsights.ts`                                                               | Per-customer order stats and segments for the admin Customers page                                                     |
 | `src/lib/otpRepository.ts`                                                                  | The 6-digit codes texted at registration                                                                               |
 | `src/lib/sessionsRepository.ts`                                                             | Logged-in sessions (a bearer token's hash → customer)                                                                  |
 | `src/lib/passwordResetTokensRepository.ts`                                                  | "Forgot password" email links                                                                                          |
@@ -271,6 +272,22 @@ Search Console days (~2) and YouTube days (~3) are absent, not zero, and the
 charts stop at the source's last day instead of drawing a false drop; a follower
 count has no history before the nightly job started. `/reporting/*` needs its own
 `requireAdminAuth` line (`/reporting` alone matches only the exact path).
+
+**Customers page (`/admin/customers`)** lists every customer (one per phone,
+with or without a login) and opens a profile panel from `?customer=<id>`, the
+same deep-link pattern as `?order=`. Three routes: `GET /v1/admin/customers`
+(everyone plus their order stats, capped at 5000; filtering/sorting/search
+happen in the page, `src/lib/adminCustomers.ts` in the site), `GET
+/v1/admin/customers/{id}` (profile + full order history) and `PATCH
+/v1/admin/customers/{id}/notes` (the staff-only note). The numbers come from
+`src/lib/customerInsights.ts`: cancelled orders are left out of count and
+spend, "total spent" goes through `totalCents()` so it always matches the
+order list, and the segment is `no_orders` / `new` / `repeat` / `lapsed`
+(no order in over `LAPSED_AFTER_DAYS` = 60 days and nothing upcoming). What
+staff never see: password hashes, lockout counters, sessions, and placeholder
+values (the `@staff.dhakakacchi.internal` email, 1970-01-01, the "N/A"
+address come back as null). `/customers` needs its own `requireAdminAuth`
+line next to `/customers/*`.
 
 **Link builder (`/admin/links`)** makes the tagged links that tie a website visit to the
 post, story, message or creator that caused it. The rules live in one place,

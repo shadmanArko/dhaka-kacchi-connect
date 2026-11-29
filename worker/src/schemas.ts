@@ -455,6 +455,86 @@ export const AdminCustomerSearchResultSchema = z
   })
   .openapi("AdminCustomerSearchResult");
 
+// --- Admin: Customers page -------------------------------------------------
+// Placeholder values (the "@staff.dhakakacchi.internal" email, 1970-01-01,
+// the "N/A" address) are returned as null, never as data - staff should see
+// "unknown", not a fake address. Password hashes, lockout counters and
+// session data are never part of these shapes.
+
+const AdminCustomerStatsSchema = z
+  .object({
+    orderCount: z.number().int().openapi({ description: "Non-cancelled orders" }),
+    cancelledCount: z.number().int(),
+    lifetimeValueCents: z
+      .number()
+      .int()
+      .openapi({ description: "Sum of non-cancelled order totals" }),
+    averageOrderCents: z.number().int().nullable(),
+    firstOrderDate: z.string().nullable().openapi({ description: "YYYY-MM-DD delivery date" }),
+    lastOrderDate: z
+      .string()
+      .nullable()
+      .openapi({ description: "Most recent delivery up to today" }),
+    nextOrderDate: z.string().nullable().openapi({ description: "Earliest delivery after today" }),
+    segment: z.enum(["no_orders", "new", "repeat", "lapsed"]),
+  })
+  .openapi("AdminCustomerStats");
+
+export const AdminCustomerSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    phone: z.string(),
+    email: z
+      .string()
+      .nullable()
+      .openapi({ description: "Null when only a placeholder is on file" }),
+    hasLogin: z
+      .boolean()
+      .openapi({ description: "False = known from WhatsApp/staff, not signed up yet" }),
+    source: z.enum(["self_signup", "staff", "whatsapp_import"]),
+    customerSince: z.string().openapi({ description: "ISO 8601 - when the row was created" }),
+    signedUpAt: z.string().nullable().openapi({ description: "ISO 8601 - when they got a login" }),
+    stats: AdminCustomerStatsSchema,
+  })
+  .openapi("AdminCustomer");
+
+export const AdminCustomerListResultSchema = z
+  .object({
+    customers: z.array(AdminCustomerSchema),
+    lapsedAfterDays: z.number().int(),
+  })
+  .openapi("AdminCustomerListResult");
+
+export const AdminCustomerDetailSchema = AdminCustomerSchema.extend({
+  dateOfBirth: z.string().nullable(),
+  address: z
+    .object({
+      street: z.string(),
+      houseNumber: z.string(),
+      postalCode: z.string(),
+      city: z.string(),
+    })
+    .nullable(),
+  staffNotes: z.string().nullable(),
+  favouriteItems: z.array(z.object({ name: z.string(), quantity: z.number().int() })),
+}).openapi("AdminCustomerDetail");
+
+export const AdminCustomerDetailResultSchema = z
+  .object({
+    customer: AdminCustomerDetailSchema,
+    orders: z.array(AdminOrderSchema).openapi({ description: "Newest first, cancelled included" }),
+  })
+  .openapi("AdminCustomerDetailResult");
+
+export const AdminCustomerNotesInputSchema = z
+  .object({
+    staffNotes: z.string().max(4000, "Notes can be at most 4000 characters.").nullable().openapi({
+      description: "Staff-only; never shown to the customer. Empty or null clears it.",
+    }),
+  })
+  .openapi("AdminCustomerNotesInput");
+
 // Only required when the order isn't for an existing customer - staff
 // realistically may not have a phone-order customer's email/DOB on hand,
 // so both are optional here (a placeholder value fills the gap server-side

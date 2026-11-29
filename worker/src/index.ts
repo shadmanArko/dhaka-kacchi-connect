@@ -37,13 +37,21 @@ import {
   PLACEHOLDER_ADDRESS,
   PLACEHOLDER_DATE_OF_BIRTH,
   toPublicCustomer,
+  type CustomerAdminRecord,
   type CustomerRecord,
 } from "./lib/customers";
+import {
+  customerStats,
+  favouriteItems,
+  LAPSED_AFTER_DAYS,
+  type OrderSummary,
+} from "./lib/customerInsights";
 import { createPostgresCustomersRepository } from "./lib/customersRepository";
 import {
   getAvailableDeliveryDates,
   isDeliveryDateStillOrderable,
   isValidSaturday,
+  todayIsoDate,
 } from "./lib/dates";
 import { checkPostalCode, quoteDeliveryForAddress } from "./lib/delivery";
 import {
@@ -87,6 +95,9 @@ import {
   PredictPostResultSchema,
   AdminAuthResultSchema,
   AdminCockpitResultSchema,
+  AdminCustomerDetailResultSchema,
+  AdminCustomerListResultSchema,
+  AdminCustomerNotesInputSchema,
   AdminCustomerSearchQuerySchema,
   AdminCustomerSearchResultSchema,
   AdminDiscountInputSchema,
@@ -1110,6 +1121,7 @@ const v1Admin = new OpenAPIHono<{ Variables: AdminAuthVariables }>();
 
 v1Admin.use("/orders", requireAdminAuth(adminSessionsRepository));
 v1Admin.use("/orders/*", requireAdminAuth(adminSessionsRepository));
+v1Admin.use("/customers", requireAdminAuth(adminSessionsRepository));
 v1Admin.use("/customers/*", requireAdminAuth(adminSessionsRepository));
 v1Admin.use("/me", requireAdminAuth(adminSessionsRepository));
 v1Admin.use("/logout", requireAdminAuth(adminSessionsRepository));
@@ -1318,6 +1330,160 @@ v1Admin.openapi(adminCustomerSearchRoute, async (c) => {
   const { identifier } = c.req.valid("query");
   const found = await customersRepository.findByPhoneOrEmail(identifier.trim().toLowerCase());
   return c.json({ customer: found ? toPublicCustomer(found) : null }, 200);
+});
+
+// --- Admin: Customers page ---------------------------------------------------
+// Registered AFTER /customers/search on purpose, so "search" is never read as
+// a customer id by /customers/{id}.
+
+/** Every customer the admin list can show. Above this, the page needs real
+ * server-side paging - at one Berlin kitchen's scale that is years away. */
+const ADMIN_CUSTOMER_LIST_LIMIT = 5000;
+
+function isPlaceholderAddress(address: CustomerRecord["address"]): boolean {
+  return (
+    address.street === PLACEHOLDER_ADDRESS.street &&
+    address.postalCode === PLACEHOLDER_ADDRESS.postalCode
+  );
+}
+
+/** The allowlist of what staff see in the list - placeholders become null,
+ * and nothing login-related (hash, lockout) is ever included. */
+function toAdminCustomer(
+  customer: CustomerAdminRecord,
+  orders: readonly OrderSummary[],
+  today: string,
+) {
+  return {
+    id: customer.id,
+    name: customer.name,
+    phone: customer.phone,
+    email: isPlaceholderEmail(customer.email) ? null : customer.email,
+    hasLogin: customer.claimedAt !== null,
+    source: customer.source,
+    customerSince: customer.createdAt,
+    signedUpAt: customer.claimedAt,
+    stats: customerStats(orders, today),
+  };
+}
+
+const adminListCustomersRoute = createRoute({
+  method: "get",
+  path: "/customers",
+  operationId: "adminListCustomers",
+  summary: "Every customer with their order statistics",
+  security: [{ adminBearerAuth: [] }],
+  responses: {
+    200: {
+      content: { "application/json": { schema: AdminCustomerListResultSchema } },
+      description: "All customers, newest first. Filtering/sorting happens in the page.",
+    },
+    401: {
+      content: { "application/json": { schema: ErrorResponseSchema } },
+      description: "Not signed in.",
+    },
+  },
+});
+v1Admin.openapi(adminListCustomersRoute, async (c) => {
+  const [customers, summaries] = await Promise.all([
+    customersRepository.listForAdmin(ADMIN_CUSTOMER_LIST_LIMIT),
+    ordersRepository.listOrderSummaries(),
+  ]);
+  const byCustomer = new Map<string, OrderSummary[]>();
+  for (const { customerId, ...summary } of summaries) {
+    const list = byCustomer.get(customerId) ?? [];
+    list.push(summary);
+    byCustomer.set(customerId, list);
+  }
+  const today = todayIsoDate(new Date());
+  return c.json(
+    {
+      customers: customers.map((cust) =>
+        toAdminCustomer(cust, byCustomer.get(cust.id) ?? [], today),
+      ),
+      lapsedAfterDays: LAPSED_AFTER_DAYS,
+    },
+    200,
+  );
+});
+
+async function loadAdminCustomerDetail(id: string) {
+  const customer = await customersRepository.findAdminById(id);
+  if (!customer) return null;
+  const orders = await ordersRepository.listByCustomerId(id);
+  const knownDob =
+    customer.source !== "self_signup" && customer.dateOfBirth === PLACEHOLDER_DATE_OF_BIRTH
+      ? null
+      : customer.dateOfBirth;
+  return {
+    customer: {
+      ...toAdminCustomer(customer, orders, todayIsoDate(new Date())),
+      dateOfBirth: knownDob,
+      address: isPlaceholderAddress(customer.address) ? null : customer.address,
+      staffNotes: customer.staffNotes,
+      favouriteItems: favouriteItems(orders),
+    },
+    orders: orders.map(toAdminOrder),
+  };
+}
+
+const adminGetCustomerRoute = createRoute({
+  method: "get",
+  path: "/customers/{id}",
+  operationId: "adminGetCustomer",
+  summary: "One customer's profile, statistics and full order history",
+  security: [{ adminBearerAuth: [] }],
+  request: { params: z.object({ id: z.string() }) },
+  responses: {
+    200: {
+      content: { "application/json": { schema: AdminCustomerDetailResultSchema } },
+      description: "The customer.",
+    },
+    404: {
+      content: { "application/json": { schema: ErrorResponseSchema } },
+      description: "No such customer.",
+    },
+  },
+});
+v1Admin.openapi(adminGetCustomerRoute, async (c) => {
+  const detail = await loadAdminCustomerDetail(c.req.valid("param").id);
+  if (!detail) return c.json({ error: "not_found", message: "Customer not found." }, 404);
+  return c.json(detail, 200);
+});
+
+const adminUpdateCustomerNotesRoute = createRoute({
+  method: "patch",
+  path: "/customers/{id}/notes",
+  operationId: "adminUpdateCustomerNotes",
+  summary: "Replace the staff-only note on a customer",
+  security: [{ adminBearerAuth: [] }],
+  request: {
+    params: z.object({ id: z.string() }),
+    body: {
+      content: { "application/json": { schema: AdminCustomerNotesInputSchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      content: { "application/json": { schema: AdminCustomerDetailResultSchema } },
+      description: "The updated customer.",
+    },
+    404: {
+      content: { "application/json": { schema: ErrorResponseSchema } },
+      description: "No such customer.",
+    },
+  },
+});
+v1Admin.openapi(adminUpdateCustomerNotesRoute, async (c) => {
+  const { id } = c.req.valid("param");
+  const notes = c.req.valid("json").staffNotes?.trim() || null;
+  if (!(await customersRepository.updateStaffNotes(id, notes))) {
+    return c.json({ error: "not_found", message: "Customer not found." }, 404);
+  }
+  const detail = await loadAdminCustomerDetail(id);
+  if (!detail) return c.json({ error: "not_found", message: "Customer not found." }, 404);
+  return c.json(detail, 200);
 });
 
 // The platform totals in socialPlatformSummary already cover full history -

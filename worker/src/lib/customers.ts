@@ -31,6 +31,15 @@ export type CustomerRecord = {
   passwordHash: string;
 };
 
+/** A customer as staff see it in the admin panel: the account plus how it
+ * came to exist and the staff-only note. Still carries passwordHash (it's a
+ * CustomerRecord) - the admin API maps it through an explicit allowlist. */
+export type CustomerAdminRecord = CustomerRecord & {
+  source: CustomerSource;
+  claimedAt: string | null; // ISO 8601; null = no login yet
+  staffNotes: string | null;
+};
+
 /** The subset of a customer's own record ever handed back to the client -
  * never includes passwordHash. */
 export type PublicCustomer = {

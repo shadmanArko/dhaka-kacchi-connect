@@ -61,8 +61,8 @@ function AdminChrome() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {adminUser && (
-        <header className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-6">
-          <nav className="flex items-center gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="font-sans text-sm font-medium">Dhaka Kacchi — Admin</span>
             <Link
               to="/admin"
@@ -70,6 +70,13 @@ function AdminChrome() {
               className="font-sans text-sm text-muted-foreground hover:text-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
             >
               Orders
+            </Link>
+            <Link
+              to="/admin/customers"
+              search={{ customer: undefined }}
+              className="font-sans text-sm text-muted-foreground hover:text-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+            >
+              Customers
             </Link>
             <Link
               to="/admin/reporting"

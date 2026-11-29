@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import type { OrderSummary } from "./customerInsights";
 import { withTransaction } from "../db";
 import type { DeliveryAddressFields, OrderRecord, OrderStatus } from "./orders";
 
@@ -33,6 +34,10 @@ export interface OrdersRepository {
    * handful of rows per customer, so there is no pagination here yet. */
   listByCustomerId(customerId: string): Promise<OrderRecord[]>;
   /** Admin panel only, below this line. */
+  /** Every order's money/date/status fields and nothing else (no items, no
+   * address) - what the admin Customers list needs to compute each
+   * customer's order count, spend and last order (customerInsights.ts). */
+  listOrderSummaries(): Promise<(OrderSummary & { customerId: string })[]>;
   /** NOTE: takes only an id and performs NO ownership check. Any
    * customer-facing caller MUST compare the returned order's customerId
    * against the session's own customer id before handing it back. */
@@ -366,6 +371,27 @@ export function createPostgresOrdersRepository(pool: Pool): OrdersRepository {
     listOrdersForDeliveryDate: (deliveryDate) => listOrdersForDeliveryDate(pool, deliveryDate),
     listOrdersFromDate: (fromDate) => listOrdersFromDate(pool, fromDate),
     listByCustomerId: (customerId) => listByCustomerId(pool, customerId),
+    listOrderSummaries: async () => {
+      const result = await pool.query<{
+        customer_id: string;
+        status: OrderStatus;
+        delivery_date: string;
+        subtotal_cents: number;
+        delivery_fee_cents: number;
+        discount_cents: number;
+      }>(
+        `SELECT customer_id, status, delivery_date, subtotal_cents, delivery_fee_cents, discount_cents
+         FROM orders`,
+      );
+      return result.rows.map((r) => ({
+        customerId: r.customer_id,
+        status: r.status,
+        deliveryDate: r.delivery_date,
+        subtotalCents: r.subtotal_cents,
+        deliveryFeeCents: r.delivery_fee_cents,
+        discountCents: r.discount_cents,
+      }));
+    },
     findById: (id) => findById(pool, id),
     listAll: (filters) => listAll(pool, filters),
     applyDiscount: (orderId, discount) => applyDiscount(pool, orderId, discount),

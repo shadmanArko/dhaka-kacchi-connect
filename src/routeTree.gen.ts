@@ -27,6 +27,7 @@ import { Route as AdminLayoutReportingRouteImport } from './routes/admin/_layout
 import { Route as AdminLayoutPostPredictRouteImport } from './routes/admin/_layout.post-predict'
 import { Route as AdminLayoutLoginRouteImport } from './routes/admin/_layout.login'
 import { Route as AdminLayoutLinksRouteImport } from './routes/admin/_layout.links'
+import { Route as AdminLayoutCustomersRouteImport } from './routes/admin/_layout.customers'
 import { Route as AdminLayoutCockpitRouteImport } from './routes/admin/_layout.cockpit'
 import { Route as LocaleLayoutTermsRouteImport } from './routes/$locale/_layout.terms'
 import { Route as LocaleLayoutSubscribeRouteImport } from './routes/$locale/_layout.subscribe'
@@ -128,6 +129,11 @@ const AdminLayoutLinksRoute = AdminLayoutLinksRouteImport.update({
   path: '/links',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
+const AdminLayoutCustomersRoute = AdminLayoutCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
 const AdminLayoutCockpitRoute = AdminLayoutCockpitRouteImport.update({
   id: '/cockpit',
   path: '/cockpit',
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/$locale/subscribe': typeof LocaleLayoutSubscribeRoute
   '/$locale/terms': typeof LocaleLayoutTermsRoute
   '/admin/cockpit': typeof AdminLayoutCockpitRoute
+  '/admin/customers': typeof AdminLayoutCustomersRoute
   '/admin/links': typeof AdminLayoutLinksRoute
   '/admin/login': typeof AdminLayoutLoginRoute
   '/admin/post-predict': typeof AdminLayoutPostPredictRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/$locale/subscribe': typeof LocaleLayoutSubscribeRoute
   '/$locale/terms': typeof LocaleLayoutTermsRoute
   '/admin/cockpit': typeof AdminLayoutCockpitRoute
+  '/admin/customers': typeof AdminLayoutCustomersRoute
   '/admin/links': typeof AdminLayoutLinksRoute
   '/admin/login': typeof AdminLayoutLoginRoute
   '/admin/post-predict': typeof AdminLayoutPostPredictRoute
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/$locale/_layout/subscribe': typeof LocaleLayoutSubscribeRoute
   '/$locale/_layout/terms': typeof LocaleLayoutTermsRoute
   '/admin/_layout/cockpit': typeof AdminLayoutCockpitRoute
+  '/admin/_layout/customers': typeof AdminLayoutCustomersRoute
   '/admin/_layout/links': typeof AdminLayoutLinksRoute
   '/admin/_layout/login': typeof AdminLayoutLoginRoute
   '/admin/_layout/post-predict': typeof AdminLayoutPostPredictRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/$locale/subscribe'
     | '/$locale/terms'
     | '/admin/cockpit'
+    | '/admin/customers'
     | '/admin/links'
     | '/admin/login'
     | '/admin/post-predict'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/$locale/subscribe'
     | '/$locale/terms'
     | '/admin/cockpit'
+    | '/admin/customers'
     | '/admin/links'
     | '/admin/login'
     | '/admin/post-predict'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/$locale/_layout/subscribe'
     | '/$locale/_layout/terms'
     | '/admin/_layout/cockpit'
+    | '/admin/_layout/customers'
     | '/admin/_layout/links'
     | '/admin/_layout/login'
     | '/admin/_layout/post-predict'
@@ -502,6 +514,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutLinksRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
+    '/admin/_layout/customers': {
+      id: '/admin/_layout/customers'
+      path: '/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AdminLayoutCustomersRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
     '/admin/_layout/cockpit': {
       id: '/admin/_layout/cockpit'
       path: '/cockpit'
@@ -605,6 +624,7 @@ const LocaleLayoutRouteWithChildren = LocaleLayoutRoute._addFileChildren(
 
 interface AdminLayoutRouteChildren {
   AdminLayoutCockpitRoute: typeof AdminLayoutCockpitRoute
+  AdminLayoutCustomersRoute: typeof AdminLayoutCustomersRoute
   AdminLayoutLinksRoute: typeof AdminLayoutLinksRoute
   AdminLayoutLoginRoute: typeof AdminLayoutLoginRoute
   AdminLayoutPostPredictRoute: typeof AdminLayoutPostPredictRoute
@@ -616,6 +636,7 @@ interface AdminLayoutRouteChildren {
 
 const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
   AdminLayoutCockpitRoute: AdminLayoutCockpitRoute,
+  AdminLayoutCustomersRoute: AdminLayoutCustomersRoute,
   AdminLayoutLinksRoute: AdminLayoutLinksRoute,
   AdminLayoutLoginRoute: AdminLayoutLoginRoute,
   AdminLayoutPostPredictRoute: AdminLayoutPostPredictRoute,

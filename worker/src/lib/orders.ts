@@ -69,7 +69,9 @@ export type OrderRecord = {
  * alert, the admin dashboard, the public API response) must go through
  * this, not repeat the arithmetic, so the formula can never drift once a
  * discount exists. */
-export function totalCents(order: OrderRecord): number {
+export function totalCents(
+  order: Pick<OrderRecord, "subtotalCents" | "deliveryFeeCents" | "discountCents">,
+): number {
   return order.subtotalCents + order.deliveryFeeCents - order.discountCents;
 }
 

@@ -1,4 +1,5 @@
-import type { AdminOrder, OrderStatus } from "@/lib/api";
+import type { AdminOrder } from "@/lib/api";
+import { STATUS_VARIANT } from "@/components/admin/orderStatus";
 import { formatEuro, formatDate } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -9,13 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-const STATUS_VARIANT: Record<OrderStatus, "secondary" | "default" | "outline" | "destructive"> = {
-  received: "secondary",
-  confirmed: "default",
-  delivered: "outline",
-  cancelled: "destructive",
-};
 
 /** The dashboard's order list. Deliberately no separate mobile "card" view -
  * a handful of less-essential columns just hide below `sm:` (Tailwind's CSS

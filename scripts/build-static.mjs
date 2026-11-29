@@ -52,6 +52,7 @@ const ROUTES = [
   "/admin/reporting",
   "/admin/links",
   "/admin/subscribers",
+  "/admin/customers",
   "/admin/cockpit",
   "/admin/post-predict",
   // Every locale in src/lib/i18n.ts's SUPPORTED_LOCALES, prefixed onto the

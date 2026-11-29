@@ -739,7 +739,58 @@ export type AdminSubscribersResult = {
   subscribers: AdminSubscriber[];
 };
 
+/** How each segment is decided lives in the worker (customerInsights.ts);
+ * the page only labels it. */
+export type CustomerSegment = "no_orders" | "new" | "repeat" | "lapsed";
+
+export type AdminCustomerStats = {
+  orderCount: number;
+  cancelledCount: number;
+  lifetimeValueCents: number;
+  averageOrderCents: number | null;
+  firstOrderDate: string | null;
+  lastOrderDate: string | null;
+  nextOrderDate: string | null;
+  segment: CustomerSegment;
+};
+
+export type AdminCustomer = {
+  id: string;
+  name: string;
+  phone: string;
+  /** null when only a placeholder address is on file */
+  email: string | null;
+  /** false = known from WhatsApp or a staff-entered order, not signed up yet */
+  hasLogin: boolean;
+  source: "self_signup" | "staff" | "whatsapp_import";
+  customerSince: string;
+  signedUpAt: string | null;
+  stats: AdminCustomerStats;
+};
+
+export type AdminCustomerDetail = AdminCustomer & {
+  dateOfBirth: string | null;
+  address: DeliveryAddressInput | null;
+  staffNotes: string | null;
+  favouriteItems: { name: string; quantity: number }[];
+};
+
+export type AdminCustomerDetailResult = { customer: AdminCustomerDetail; orders: AdminOrder[] };
+
 export const adminApi = {
+  listCustomers: (token: string) =>
+    apiFetch<{ customers: AdminCustomer[]; lapsedAfterDays: number }>("/v1/admin/customers", {
+      headers: authHeader(token),
+    }),
+  getCustomer: (token: string, customerId: string) =>
+    apiFetch<AdminCustomerDetailResult>(`/v1/admin/customers/${encodeURIComponent(customerId)}`, {
+      headers: authHeader(token),
+    }),
+  updateCustomerNotes: (token: string, customerId: string, staffNotes: string | null) =>
+    apiFetch<AdminCustomerDetailResult>(
+      `/v1/admin/customers/${encodeURIComponent(customerId)}/notes`,
+      { method: "PATCH", headers: authHeader(token), body: JSON.stringify({ staffNotes }) },
+    ),
   listSubscribers: (token: string) =>
     apiFetch<AdminSubscribersResult>("/v1/admin/subscribers", { headers: authHeader(token) }),
   login: (input: { email: string; password: string }) =>

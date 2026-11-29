@@ -1,5 +1,10 @@
 import type { Pool } from "pg";
-import type { AddressFields, CustomerRecord, CustomerSource } from "./customers";
+import type {
+  AddressFields,
+  CustomerAdminRecord,
+  CustomerRecord,
+  CustomerSource,
+} from "./customers";
 
 /**
  * Everything a route handler needs to persist/read a customer account - and
@@ -57,6 +62,11 @@ export interface CustomersRepository {
    * nothing. */
   updateProfile(id: string, updates: { name: string; address?: AddressFields }): Promise<void>;
   updatePassword(id: string, passwordHash: string): Promise<void>;
+  /** Admin panel: every customer, newest first, capped at `limit`. */
+  listForAdmin(limit: number): Promise<CustomerAdminRecord[]>;
+  findAdminById(id: string): Promise<CustomerAdminRecord | null>;
+  /** Replaces the staff-only note (null clears it). False if no such customer. */
+  updateStaffNotes(id: string, staffNotes: string | null): Promise<boolean>;
   recordFailedLogin(id: string, lockUntil: Date | null): Promise<void>;
   recordSuccessfulLogin(id: string): Promise<void>;
 }
@@ -75,8 +85,20 @@ type CustomerRow = {
   address_city: string;
   failed_login_count: number;
   locked_until: string | null;
-  claimed_at: string | null;
+  // TIMESTAMPTZ: node-postgres hands these back as Date objects.
+  claimed_at: Date | null;
+  source: CustomerSource;
+  staff_notes: string | null;
 };
+
+function rowToAdminCustomer(row: CustomerRow): CustomerAdminRecord {
+  return {
+    ...rowToCustomer(row),
+    source: row.source,
+    claimedAt: row.claimed_at ? row.claimed_at.toISOString() : null,
+    staffNotes: row.staff_notes,
+  };
+}
 
 function rowToCustomer(row: CustomerRow): CustomerRecord {
   return {
@@ -228,6 +250,28 @@ export function createPostgresCustomersRepository(pool: Pool): CustomersReposito
           id,
         ]);
       }
+    },
+
+    async listForAdmin(limit) {
+      const result = await pool.query<CustomerRow>(
+        "SELECT * FROM customers ORDER BY created_at DESC LIMIT $1",
+        [limit],
+      );
+      return result.rows.map(rowToAdminCustomer);
+    },
+
+    async findAdminById(id) {
+      const result = await pool.query<CustomerRow>("SELECT * FROM customers WHERE id = $1", [id]);
+      const row = result.rows[0];
+      return row ? rowToAdminCustomer(row) : null;
+    },
+
+    async updateStaffNotes(id, staffNotes) {
+      const result = await pool.query(
+        "UPDATE customers SET staff_notes = $1, updated_at = now() WHERE id = $2",
+        [staffNotes, id],
+      );
+      return result.rowCount === 1;
     },
 
     async updatePassword(id, passwordHash) {

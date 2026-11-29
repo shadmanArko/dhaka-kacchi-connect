@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { formatEuro, formatDate } from "@/lib/format";
 import { toast } from "sonner";
 import { adminApi, ApiError, type AdminOrder, type OrderStatus } from "@/lib/api";
@@ -272,6 +273,14 @@ export function OrderDetailSheet({
             <section className="space-y-1 font-sans text-sm">
               <p>
                 <span className="text-muted-foreground">Phone:</span> {order.customerPhone}
+                {" · "}
+                <Link
+                  to="/admin/customers"
+                  search={{ customer: order.customerId }}
+                  className="text-gold underline-offset-2 hover:underline"
+                >
+                  Customer profile
+                </Link>
               </p>
               <p>
                 <span className="text-muted-foreground">Email:</span> {order.customerEmail}
