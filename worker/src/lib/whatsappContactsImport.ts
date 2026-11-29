@@ -43,7 +43,7 @@ export function parseCsv(text: string): { line: number; fields: string[] }[] {
   let line = 1;
   let recordLine = 1;
 
-  const src = text.replace(/^﻿/, ""); // Excel/Sheets BOM
+  const src = text.replace(/^\uFEFF/, ""); // Excel/Sheets BOM
   for (let i = 0; i < src.length; i++) {
     const ch = src[i];
     if (inQuotes) {

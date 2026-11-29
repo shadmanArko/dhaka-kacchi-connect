@@ -20,7 +20,7 @@ describe("parseCsv", () => {
   });
 
   it("ignores a BOM, CRLF line endings and blank lines", () => {
-    expect(parseCsv("﻿a,b\r\n\r\nc,d").map((r) => r.fields)).toEqual([
+    expect(parseCsv("\uFEFFa,b\r\n\r\nc,d").map((r) => r.fields)).toEqual([
       ["a", "b"],
       ["c", "d"],
     ]);
