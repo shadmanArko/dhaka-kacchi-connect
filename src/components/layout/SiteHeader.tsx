@@ -11,6 +11,19 @@ import { cn } from "@/lib/utils";
 import logo from "@/assets/brand/dk-logo-primary-gold.svg";
 import icon from "@/assets/brand/dk-icon-gold.svg";
 
+// Desktop nav, after the toolkit's web-header template: DM Sans 500 at 15px in
+// sentence case (uppercase tracked text is for eyebrows, and is slower to
+// read as navigation), cream on charcoal (14.1:1). The current page is gold
+// with a 1px gold rule under it, so "where am I" never relies on colour alone.
+// py-3 gives each link a 44px-tall click/tap target.
+const NAV_LINK =
+  "relative py-3 font-sans text-[0.9375rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:bottom-1.5 after:h-px after:transition-colors";
+const NAV_ACTIVE = "text-gold after:bg-gold";
+const NAV_INACTIVE = "text-cream hover:text-gold after:bg-transparent hover:after:bg-gold/50";
+// The full bar shows from lg (1024px) up. Below that the German labels
+// ("Startseite", "Jetzt bestellen") ran past a 768px screen into the logo,
+// so smaller screens use the menu button instead.
+
 export function SiteHeader() {
   const { t } = useTranslation();
   const scrolled = useScrolled();
@@ -58,7 +71,7 @@ export function SiteHeader() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeMenu(true);
     };
-    const desktop = window.matchMedia("(min-width: 768px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const onBreakpoint = (event: MediaQueryListEvent) => {
       if (event.matches) closeMenu(false);
     };
@@ -77,9 +90,14 @@ export function SiteHeader() {
         className={cn(
           "fixed top-0 inset-x-0 z-50 flex items-center justify-between px-6 md:px-12",
           "transition-[background,border-color,height] duration-300",
-          scrolled
-            ? "h-16 bg-charcoal/95 border-b border-line backdrop-blur-md"
-            : "h-28 md:h-[120px] bg-transparent border-b border-transparent",
+          // Always a solid Handi Charcoal bar with a quiet gold hairline. It
+          // used to be transparent at the top of the page, which put the nav
+          // straight onto the hero photo - small text on a white plate and
+          // bright rice was unreadable. Navigation needs a stable, known
+          // background to guarantee contrast (WCAG 1.4.3), whatever photo
+          // sits behind it.
+          "bg-charcoal border-b border-line",
+          scrolled ? "h-16" : "h-28 md:h-[120px]",
         )}
       >
         {/* Brand logo rules (dk-brandtoolkit brand.md section 4): the full
@@ -113,15 +131,18 @@ export function SiteHeader() {
           />
         </LocaleLink>
 
-        <nav aria-label={t("a11y.primaryNav")} className="hidden md:flex items-center gap-8">
+        <nav
+          aria-label={t("a11y.primaryNav")}
+          className="hidden lg:flex items-center gap-6 xl:gap-8"
+        >
           {nav.map((item) => (
             <LocaleLink
               key={item.to}
               to={item.to}
               activeOptions={{ exact: true }}
-              activeProps={{ className: "text-gold" }}
-              inactiveProps={{ className: "text-smoke hover:text-gold" }}
-              className="font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium transition-colors whitespace-nowrap"
+              activeProps={{ className: NAV_ACTIVE }}
+              inactiveProps={{ className: NAV_INACTIVE }}
+              className={NAV_LINK}
             >
               {t(item.labelKey)}
             </LocaleLink>
@@ -136,25 +157,25 @@ export function SiteHeader() {
             <LocaleLink
               to="/orders"
               search={{ order: undefined }}
-              activeProps={{ className: "text-gold" }}
-              inactiveProps={{ className: "text-smoke hover:text-gold" }}
-              className="font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium transition-colors whitespace-nowrap"
+              activeProps={{ className: NAV_ACTIVE }}
+              inactiveProps={{ className: NAV_INACTIVE }}
+              className={NAV_LINK}
             >
               {t("nav.myOrders")}
             </LocaleLink>
           )}
           <LocaleLink
             to={orderCTA.to}
-            className="inline-flex items-center gap-2 border border-gold text-gold px-6 py-2.5 font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium transition-colors hover:bg-gold hover:text-charcoal"
+            className="inline-flex min-h-11 items-center bg-gold px-6 whitespace-nowrap font-sans text-sm font-medium uppercase tracking-[0.15em] text-charcoal transition-colors hover:bg-steam-gold active:bg-pot-gold"
           >
             {t(orderCTA.labelKey)}
           </LocaleLink>
-          <LanguageSwitcher />
+          <LanguageSwitcher className="border-l border-line-strong pl-6 xl:pl-8" />
         </nav>
 
         <button
           ref={menuButtonRef}
-          className="md:hidden text-gold p-2"
+          className="lg:hidden text-gold p-2"
           aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -174,7 +195,7 @@ export function SiteHeader() {
         inert={!open}
         aria-hidden={!open}
         className={cn(
-          "fixed inset-0 z-40 md:hidden bg-charcoal/95 backdrop-blur-lg transition-opacity duration-300",
+          "fixed inset-0 z-40 lg:hidden bg-charcoal/95 backdrop-blur-lg transition-opacity duration-300",
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
         )}
         onClick={() => closeMenu(true)}
