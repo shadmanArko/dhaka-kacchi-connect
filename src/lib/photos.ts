@@ -23,10 +23,9 @@ const files = import.meta.glob<string>("../assets/photos/*-*.{avif,webp}", {
 /** Intrinsic size of the widest variant - used for width/height attributes so
  * the browser can reserve the box before the bytes arrive (no layout shift). */
 export const PHOTOS = {
-  kacchi: { width: 1313, height: 1050 },
-  "kacchi-and-borhani": { width: 1200, height: 906 },
-  "borhani-2": { width: 900, height: 600 },
-  "borhani-3": { width: 900, height: 600 },
+  kacchi: { width: 1313, height: 875 },
+  "kacchi-and-borhani": { width: 1200, height: 800 },
+  borhani: { width: 900, height: 600 },
 } as const;
 
 export type PhotoName = keyof typeof PHOTOS;

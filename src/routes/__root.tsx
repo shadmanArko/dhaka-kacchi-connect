@@ -15,7 +15,6 @@ import dmSansUrl from "@/assets/fonts/dm-sans-latin.woff2?url";
 import cormorantUrl from "@/assets/fonts/cormorant-garamond-latin-normal.woff2?url";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { FloatingSocial } from "@/components/layout/FloatingSocial";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import { SessionProvider } from "@/hooks/useSession";
 import {
@@ -69,13 +68,15 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="font-serif text-7xl text-gold">404</h1>
-        <h2 className="mt-4 font-serif text-xl text-cream">{t("common.notFoundTitle")}</h2>
-        <p className="mt-2 text-sm text-muted-warm">{t("common.notFoundBody")}</p>
+        <h1 className="font-serif font-semibold text-7xl text-gold">404</h1>
+        <h2 className="mt-4 font-serif font-medium text-xl text-cream">
+          {t("common.notFoundTitle")}
+        </h2>
+        <p className="mt-2 text-sm text-smoke">{t("common.notFoundBody")}</p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center border border-gold px-6 py-3 text-sm uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-black-ink transition-colors"
+            className="inline-flex items-center justify-center border border-gold px-6 py-3 text-sm font-medium uppercase tracking-[0.15em] text-gold hover:bg-gold hover:text-charcoal transition-colors"
           >
             {t("common.goHome")}
           </Link>
@@ -93,21 +94,21 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="font-serif text-xl text-cream">{t("common.errorTitle")}</h1>
-        <p className="mt-2 text-sm text-muted-warm">{t("common.errorBody")}</p>
+        <h1 className="font-serif font-medium text-xl text-cream">{t("common.errorTitle")}</h1>
+        <p className="mt-2 text-sm text-smoke">{t("common.errorBody")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="border border-gold px-6 py-3 text-sm uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-black-ink transition-colors"
+            className="border border-gold px-6 py-3 text-sm font-medium uppercase tracking-[0.15em] text-gold hover:bg-gold hover:text-charcoal transition-colors"
           >
             {t("common.tryAgain")}
           </button>
           <a
             href="/"
-            className="border border-line px-6 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:border-gold hover:text-gold transition-colors"
+            className="border border-line px-6 py-3 text-sm font-medium uppercase tracking-[0.15em] text-cream hover:border-gold hover:text-gold transition-colors"
           >
             {t("common.goHome")}
           </a>
@@ -132,23 +133,23 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#07070A" },
-      { title: "Dhaka Kacchi Berlin — Authentic Kacchi Biriyani & Borhani" },
+      { name: "theme-color", content: "#201D1E" },
+      { title: "Dhaka Kacchi Berlin — Mutton Kacchi Biryani & Shahi Borhani" },
       {
         name: "description",
         content:
-          "Berlin's only authentic Kacchi Biriyani and Borhani — prepared by a Bangladeshi doctor with generations of family tradition.",
+          "Old Dhaka-style Kacchi Biryani, cooked fresh every Saturday in Berlin by a Bangladeshi doctor from her family recipe. Order by Friday 18:00.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:title",
-        content: "Dhaka Kacchi Berlin — Authentic Kacchi Biriyani & Borhani",
+        content: "Dhaka Kacchi Berlin — Mutton Kacchi Biryani & Shahi Borhani",
       },
       {
         name: "twitter:description",
         content:
-          "Berlin's only authentic Kacchi Biriyani and Borhani. Cooked fresh every Saturday — order by Friday 6pm.",
+          "Old Dhaka-style Kacchi Biryani, cooked fresh every Saturday in Berlin. Order by Friday 18:00.",
       },
       { property: "og:site_name", content: "Dhaka Kacchi Berlin" },
       // Root-level og:*/twitter:* are the English floor for routes that call
@@ -159,12 +160,12 @@ export const Route = createRootRoute({
       { property: "og:locale", content: "en_US" },
       {
         property: "og:title",
-        content: "Dhaka Kacchi Berlin — Authentic Kacchi Biriyani & Borhani",
+        content: "Dhaka Kacchi Berlin — Mutton Kacchi Biryani & Shahi Borhani",
       },
       {
         property: "og:description",
         content:
-          "Berlin's only authentic Kacchi Biriyani and Borhani. Cooked fresh every Saturday — order by Friday 6pm.",
+          "Old Dhaka-style Kacchi Biryani, cooked fresh every Saturday in Berlin. Order by Friday 18:00.",
       },
       // Absolute URLs, not "/og-image.jpg": WhatsApp (this business's main
       // sharing channel) does not reliably resolve a relative og:image
@@ -293,18 +294,17 @@ function RootComponent() {
         <Analytics />
         {!isAdminRoute && (
           <>
-            {/* Ten tab stops (logo, 4 nav links, order CTA, 2 socials, 2
+            {/* Eight tab stops (logo, 4 nav links, order CTA, 2
                 consent buttons) sat between the top of every page and its
                 content. Visually hidden until focused, then a normal button. */}
             <a
               href="#main"
               data-menu-inert
-              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-gold focus:px-6 focus:py-3 focus:font-sans focus:text-[0.78rem] focus:uppercase focus:tracking-[0.2em] focus:text-black-ink"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-gold focus:px-6 focus:py-3 focus:font-sans focus:text-[0.78rem] focus:uppercase focus:tracking-[0.2em] focus:text-charcoal"
             >
               {t("common.skipToContent")}
             </a>
             <SiteHeader />
-            <FloatingSocial />
             <ConsentBanner />
           </>
         )}

@@ -25,7 +25,7 @@ export function LanguageSwitcher() {
   const bare = unprefixedPath(pathname);
 
   return (
-    <div className="flex items-center gap-1 font-sans text-[0.68rem] uppercase tracking-[0.15em]">
+    <div className="flex items-center gap-1 font-sans text-xs uppercase tracking-[0.2em] font-medium">
       {ALL_LOCALES.map((locale, i) => (
         <span key={locale} className="flex items-center gap-1">
           {i > 0 && (
@@ -37,7 +37,7 @@ export function LanguageSwitcher() {
             to={localizePath(locale, bare) as never}
             activeOptions={{ exact: true }}
             activeProps={{ className: "text-gold" }}
-            inactiveProps={{ className: "text-muted-warm hover:text-gold" }}
+            inactiveProps={{ className: "text-smoke hover:text-gold" }}
             className="transition-colors"
           >
             {LABELS[locale]}

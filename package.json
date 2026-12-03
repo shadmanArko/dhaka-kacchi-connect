@@ -14,6 +14,7 @@
     "test": "VITE_API_BASE_URL=https://test.invalid bun test ./src/",
     "i18n:build": "node scripts/i18n/build-locales.mjs",
     "images:build": "node scripts/images/build-images.mjs",
+    "images:logo": "node scripts/images/build-logo.mjs",
     "predev": "node scripts/i18n/build-locales.mjs",
     "prebuild": "node scripts/i18n/build-locales.mjs",
     "pretest": "node scripts/i18n/build-locales.mjs"

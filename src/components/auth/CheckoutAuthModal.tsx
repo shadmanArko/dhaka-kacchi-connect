@@ -31,10 +31,10 @@ import { isValidPhone, normalizePhone } from "@/lib/phone";
  */
 
 const linkClass =
-  "inline-flex min-h-11 items-center font-sans text-[0.8rem] text-gold hover:text-gold-2 underline underline-offset-4 disabled:opacity-50 disabled:no-underline";
+  "inline-flex min-h-11 items-center font-sans text-[0.8rem] text-gold hover:text-steam-gold underline underline-offset-4 disabled:opacity-50 disabled:no-underline";
 
 const dobInputClass =
-  "ph-no-capture w-full min-w-0 bg-gold/[0.06] border px-4 py-4 text-center font-sans text-base text-cream outline-none transition-colors placeholder:text-muted-warm focus:border-gold/50";
+  "ph-no-capture w-full min-w-0 bg-ember border px-4 py-4 text-center font-sans text-base text-cream outline-none transition-colors placeholder:text-smoke focus:border-gold/50";
 
 const RESEND_COOLDOWN_SECONDS = 30;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -501,7 +501,7 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
     >
       <DialogContent
         aria-describedby={undefined}
-        className="bg-black-ink border-line rounded-none sm:rounded-none max-w-md max-h-[90dvh] overflow-y-auto overflow-x-hidden"
+        className="bg-charcoal border-line rounded-none sm:rounded-none max-w-md max-h-[90dvh] overflow-y-auto overflow-x-hidden"
         // Tapping/clicking outside is a common accidental gesture on mobile
         // (dismissing the keyboard, say) - it shouldn't silently discard a
         // half-finished login/registration. Only the explicit X button (or
@@ -511,10 +511,10 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
       >
         {step === "start" && (
           <div className="space-y-6">
-            <DialogTitle className="font-serif font-light text-cream text-2xl">
+            <DialogTitle className="font-serif font-medium text-cream text-2xl">
               {t("auth.start.title")}
             </DialogTitle>
-            <p className="font-sans text-[0.85rem] text-muted-warm">{t("auth.start.intro")}</p>
+            <p className="font-sans text-[0.85rem] text-smoke">{t("auth.start.intro")}</p>
             <div className="grid grid-cols-1 gap-4">
               <Button
                 type="button"
@@ -538,7 +538,7 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
 
         {step === "login" && (
           <form onSubmit={submitLogin} className="space-y-5">
-            <DialogTitle className="font-serif font-light text-cream text-2xl">
+            <DialogTitle className="font-serif font-medium text-cream text-2xl">
               {t("auth.login.title")}
             </DialogTitle>
             <TextField
@@ -604,7 +604,7 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
 
         {step === "register" && (
           <form onSubmit={submitRegister} noValidate className="space-y-4">
-            <DialogTitle className="font-serif font-light text-cream text-2xl">
+            <DialogTitle className="font-serif font-medium text-cream text-2xl">
               {t("auth.register.title")}
             </DialogTitle>
             <TextField
@@ -637,7 +637,7 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
               error={shown("name")}
             />
             <fieldset className="min-w-0 space-y-1.5">
-              <legend className="block font-sans text-[0.68rem] uppercase tracking-[0.3em] text-gold-3">
+              <legend className="block font-sans text-xs uppercase tracking-[0.2em] font-medium text-gold">
                 {t("auth.register.dob")}
               </legend>
               <div className="grid grid-cols-[1fr_1fr_1.6fr] gap-3">
@@ -814,10 +814,10 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
 
         {step === "otp" && (
           <form onSubmit={(e) => submitOtp(e)} className="space-y-5">
-            <DialogTitle className="font-serif font-light text-cream text-2xl">
+            <DialogTitle className="font-serif font-medium text-cream text-2xl">
               {t("auth.otp.title")}
             </DialogTitle>
-            <p className="font-sans text-[0.85rem] text-muted-warm">
+            <p className="font-sans text-[0.85rem] text-smoke">
               {otpChannels.includes("sms") && otpChannels.includes("email")
                 ? t("auth.otp.bothSent", { phone: normalizedPhone, email })
                 : otpChannels.includes("email")
@@ -825,9 +825,7 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
                   : t("auth.otp.smsSent", { phone: normalizedPhone })}
             </p>
             {otpChannels.includes("email") && (
-              <p className="font-sans text-[0.78rem] text-muted-warm/80">
-                {t("auth.otp.spamHint")}
-              </p>
+              <p className="font-sans text-[0.78rem] text-smoke/80">{t("auth.otp.spamHint")}</p>
             )}
             <TextField
               id="auth-otp"
@@ -883,10 +881,10 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
 
         {step === "forgot-password" && (
           <form onSubmit={submitForgotPassword} className="space-y-5">
-            <DialogTitle className="font-serif font-light text-cream text-2xl">
+            <DialogTitle className="font-serif font-medium text-cream text-2xl">
               {t("auth.forgot.title")}
             </DialogTitle>
-            <p className="font-sans text-[0.85rem] text-muted-warm">{t("auth.forgot.intro")}</p>
+            <p className="font-sans text-[0.85rem] text-smoke">{t("auth.forgot.intro")}</p>
             <TextField
               id="auth-forgot-email"
               label={t("auth.register.email")}
@@ -920,10 +918,10 @@ export function CheckoutAuthModal({ open, onClose }: { open: boolean; onClose: (
 
         {step === "forgot-password-sent" && (
           <div className="space-y-5">
-            <DialogTitle className="font-serif font-light text-cream text-2xl">
+            <DialogTitle className="font-serif font-medium text-cream text-2xl">
               {t("auth.forgot.sentTitle")}
             </DialogTitle>
-            <p className="font-sans text-[0.85rem] text-muted-warm">{t("auth.forgot.sentBody")}</p>
+            <p className="font-sans text-[0.85rem] text-smoke">{t("auth.forgot.sentBody")}</p>
             <Button
               type="button"
               variant="gold"

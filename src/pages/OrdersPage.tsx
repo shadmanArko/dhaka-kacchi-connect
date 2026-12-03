@@ -98,29 +98,27 @@ export function OrdersPage({ focusedId }: { focusedId?: string }) {
         title={
           <>
             {t("orders.hero.titlePre")}{" "}
-            <em className="not-italic italic text-gold">{t("orders.hero.titleEm")}</em>
+            <em className="not-italic italic font-normal text-gold">{t("orders.hero.titleEm")}</em>
           </>
         }
         body={t("orders.hero.body")}
       />
 
-      <section className="bg-deep border-t border-line py-20 md:py-28 px-6 md:px-14">
+      <section className="bg-dum-black border-t border-line py-20 md:py-28 px-6 md:px-14">
         <Reveal className="max-w-[720px] mx-auto">
           {loadState === "loading" && (
-            <p role="status" className="font-sans text-[0.9rem] text-muted-warm text-center py-12">
+            <p role="status" className="font-sans text-[0.9rem] text-smoke text-center py-12">
               {t("orders.loading")}
             </p>
           )}
 
           {loadState === "error" && (
             <div className="text-center py-12">
-              <p className="font-sans text-[0.9rem] text-muted-warm mb-6">
-                {t("orders.loadError")}
-              </p>
+              <p className="font-sans text-[0.9rem] text-smoke mb-6">{t("orders.loadError")}</p>
               <button
                 type="button"
                 onClick={() => setRetryCount((n) => n + 1)}
-                className="min-h-11 border border-gold/40 text-cream px-8 py-4 font-sans text-[0.78rem] uppercase tracking-[0.2em] hover:border-gold hover:text-gold transition-colors"
+                className="min-h-11 border border-gold/40 text-cream px-8 py-4 font-sans text-sm uppercase tracking-[0.15em] font-medium hover:border-gold hover:text-gold transition-colors"
               >
                 {t("orders.tryAgain")}
               </button>
@@ -129,10 +127,10 @@ export function OrdersPage({ focusedId }: { focusedId?: string }) {
 
           {loadState === "ready" && visible.length === 0 && (
             <div className="text-center py-12">
-              <p className="font-sans text-[0.9rem] text-muted-warm mb-6">{t("orders.empty")}</p>
+              <p className="font-sans text-[0.9rem] text-smoke mb-6">{t("orders.empty")}</p>
               <LocaleLink
                 to="/order"
-                className="inline-flex items-center gap-4 border border-gold/40 text-cream px-9 py-[18px] font-sans text-[0.8rem] uppercase tracking-[0.25em] no-underline hover:border-gold hover:text-gold transition-colors"
+                className="inline-flex items-center gap-4 border border-gold/40 text-cream px-9 py-[18px] font-sans text-sm uppercase tracking-[0.15em] font-medium no-underline hover:border-gold hover:text-gold transition-colors"
               >
                 <span>{t("orders.orderCta")}</span>
               </LocaleLink>
@@ -147,15 +145,15 @@ export function OrdersPage({ focusedId }: { focusedId?: string }) {
                   <li
                     key={order.id}
                     className={`border px-6 py-6 transition-colors ${
-                      isFocused ? "border-gold bg-gold/[0.04]" : "border-line"
+                      isFocused ? "border-gold bg-ember" : "border-line"
                     }`}
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
-                      <h2 className="font-serif font-light text-cream text-xl">
+                      <h2 className="font-serif font-medium text-cream text-xl">
                         {formatDate(order.deliveryDate)}
                       </h2>
                       <span
-                        className={`font-sans text-[0.7rem] uppercase tracking-[0.2em] ${
+                        className={`font-sans text-xs uppercase tracking-[0.2em] font-medium ${
                           order.status === "cancelled" ? "text-red-400" : "text-gold"
                         }`}
                       >
@@ -169,7 +167,7 @@ export function OrdersPage({ focusedId }: { focusedId?: string }) {
                           key={item.sku}
                           className="flex items-center justify-between gap-4 py-2.5 font-sans text-[0.85rem]"
                         >
-                          <span className="text-muted-warm">
+                          <span className="text-smoke">
                             {item.quantity}× {item.name}
                           </span>
                           <span className="text-cream">
@@ -179,7 +177,7 @@ export function OrdersPage({ focusedId }: { focusedId?: string }) {
                       ))}
                     </ul>
 
-                    <div className="font-sans text-[0.85rem] leading-[1.9] text-muted-warm">
+                    <div className="font-sans text-[0.85rem] leading-[1.9] text-smoke">
                       {order.fulfillmentType === "pickup" ? (
                         <p>{t("orders.pickupFree")}</p>
                       ) : (
@@ -224,7 +222,7 @@ export function OrdersPage({ focusedId }: { focusedId?: string }) {
                             search: { order: order.id } as never,
                           })
                         }
-                        className="mt-4 inline-flex min-h-11 items-center font-sans text-[0.78rem] text-muted-warm underline underline-offset-4 hover:text-cream transition-colors"
+                        className="mt-4 inline-flex min-h-11 items-center font-sans text-[0.78rem] text-smoke underline underline-offset-4 hover:text-cream transition-colors"
                       >
                         {t("orders.refresh")}
                       </button>
@@ -235,7 +233,7 @@ export function OrdersPage({ focusedId }: { focusedId?: string }) {
             </ul>
           )}
 
-          <p className="mt-12 text-center font-sans text-[0.85rem] leading-[1.9] text-muted-warm">
+          <p className="mt-12 text-center font-sans text-[0.85rem] leading-[1.9] text-smoke">
             {t("orders.help.pre")}{" "}
             <a
               href={buildWaLink("Hi Dhaka Kacchi — a question about one of my orders.")}

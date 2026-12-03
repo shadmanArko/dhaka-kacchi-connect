@@ -13,7 +13,7 @@ import { normalizePhone } from "./lib/phone";
 export const MenuItemSchema = z
   .object({
     sku: z.string().openapi({ example: "kacchi_taster" }),
-    name: z.string().openapi({ example: "Kacchi Biriyani — Taster Box (750ml)" }),
+    name: z.string().openapi({ example: "Mutton Kacchi Biryani — Taster Box (750 ml)" }),
     priceCents: z.number().int().openapi({ example: 999 }),
     description: z.string().openapi({ example: "1 piece of mutton, 1 whole potato, fresh salad." }),
   })

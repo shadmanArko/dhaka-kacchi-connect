@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatEuro, formatDate } from "@/lib/format";
 import { useTranslation } from "react-i18next";
-import { MessageCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { captureException } from "@/lib/sentry";
 import { PageHero } from "@/components/sections/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
@@ -28,9 +29,9 @@ type QuoteState = "idle" | "checking" | "ready" | "error";
 type FulfillmentType = "pickup" | "delivery";
 
 const inputClass =
-  "px-4 py-4 bg-gold/[0.06] border border-line-strong text-cream placeholder:text-muted-warm font-sans text-base outline-none focus:border-gold/50 transition-colors";
+  "px-4 py-4 bg-ember border border-line-strong text-cream placeholder:text-smoke font-sans text-base outline-none focus:border-gold/50 transition-colors";
 const lockedInputClass =
-  "px-4 py-4 bg-gold/[0.02] border border-line-strong text-muted-warm font-sans text-base outline-none cursor-not-allowed";
+  "px-4 py-4 bg-dum-black border border-line-strong text-smoke font-sans text-base outline-none cursor-not-allowed";
 
 export function OrderPage() {
   const { t } = useTranslation();
@@ -534,18 +535,20 @@ export function OrderPage() {
 
   if (submitState === "success" && result) {
     return (
-      <section className="bg-black-ink py-32 md:py-40 px-6 md:px-14 text-center min-h-screen flex items-center justify-center">
+      <section className="bg-charcoal py-32 md:py-40 px-6 md:px-14 text-center min-h-screen flex items-center justify-center">
         <div className="max-w-[560px]">
-          <h1 className="font-serif font-light text-cream text-[clamp(2.2rem,5vw,3.4rem)] mb-4">
+          <h1 className="font-serif font-semibold text-cream text-[clamp(2.2rem,5vw,3.4rem)] mb-4">
             {t("order.confirmed.titlePre")}{" "}
-            <em className="not-italic italic text-gold">{t("order.confirmed.titleEm")}</em>
+            <em className="not-italic italic font-normal text-gold">
+              {t("order.confirmed.titleEm")}
+            </em>
           </h1>
           <div className="mx-auto my-7 h-px w-[50px] bg-gold" />
-          <p className="font-sans text-[0.96rem] leading-[1.95] text-muted-warm mb-8">
+          <p className="font-sans text-[0.96rem] leading-[1.95] text-smoke mb-8">
             {result.fulfillmentType === "pickup"
               ? t("order.confirmed.pickupLine", {
                   date: formatDate(result.deliveryDate),
-                  place: PICKUP_LABEL,
+                  place: t("order.pickupSpot"),
                 })
               : t("order.confirmed.deliveryLine", { date: formatDate(result.deliveryDate) })}
             <br />
@@ -555,7 +558,7 @@ export function OrderPage() {
               backend sends it, so this build works against a worker that
               hasn't deployed the field yet - the two ship separately. */}
           {result.fulfillmentType === "delivery" && result.address && (
-            <p className="font-sans text-[0.9rem] leading-[1.9] text-muted-warm mb-8">
+            <p className="font-sans text-[0.9rem] leading-[1.9] text-smoke mb-8">
               {t("order.confirmed.deliveringTo")}
               <br />
               <strong className="text-cream">
@@ -575,7 +578,7 @@ export function OrderPage() {
                   key={item.name}
                   className="flex items-center justify-between gap-4 py-3 font-sans text-[0.85rem]"
                 >
-                  <span className="text-muted-warm">
+                  <span className="text-smoke">
                     {item.quantity}× {item.name}
                   </span>
                   <span className="text-cream">{formatEuro(item.lineCents)}</span>
@@ -584,7 +587,7 @@ export function OrderPage() {
             </ul>
           )}
 
-          <p className="font-sans text-[0.85rem] leading-[1.9] text-muted-warm mb-8">
+          <p className="font-sans text-[0.85rem] leading-[1.9] text-smoke mb-8">
             {t("order.confirmed.emailNotice", {
               email: session.customer?.email,
               action: t(
@@ -595,7 +598,7 @@ export function OrderPage() {
             })}
           </p>
 
-          <p className="font-sans text-[0.8rem] text-muted-warm mb-8">
+          <p className="font-sans text-[0.8rem] text-smoke mb-8">
             {t("order.confirmed.orderReference")}{" "}
             <span className="text-cream">{result.orderId}</span>
           </p>
@@ -610,27 +613,27 @@ export function OrderPage() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 bg-[#25D366] text-white px-8 py-4 font-sans text-[0.78rem] uppercase tracking-[0.2em] transition-all hover:-translate-y-0.5 hover:bg-[#1da851]"
+              className="inline-flex items-center gap-3 border border-gold text-gold px-8 py-4 font-sans text-sm uppercase tracking-[0.15em] font-medium transition-colors hover:bg-gold hover:text-charcoal"
             >
-              <MessageCircle size={18} />
+              <BrandIcon name="chat" size={20} />
               <span>{t("order.confirmed.whatsappMessage")}</span>
             </a>
             <a
               href={`mailto:${site.email}?subject=${encodeURIComponent(`Order ${result.orderId}`)}`}
-              className="font-sans text-[0.8rem] text-muted-warm underline underline-offset-4 hover:text-cream transition-colors"
+              className="font-sans text-[0.8rem] text-smoke underline underline-offset-4 hover:text-cream transition-colors"
             >
               {t("order.confirmed.emailFallback", { email: site.email })}
             </a>
             <LocaleLink
               to="/orders"
               search={{ order: result.orderId }}
-              className="mt-2 inline-flex items-center gap-4 font-sans text-[0.8rem] tracking-[0.25em] uppercase font-normal transition-all duration-300 no-underline border border-gold/40 text-cream px-9 py-[18px] hover:border-gold hover:text-gold hover:-translate-y-0.5"
+              className="mt-2 inline-flex items-center gap-4 font-sans text-sm tracking-[0.15em] uppercase font-medium transition-all duration-300 no-underline border border-gold/40 text-cream px-9 py-[18px] hover:border-gold hover:text-gold hover:-translate-y-0.5"
             >
               <span>{t("order.confirmed.viewOrders")}</span>
             </LocaleLink>
             <LocaleLink
               to="/"
-              className="font-sans text-[0.8rem] text-muted-warm underline underline-offset-4 hover:text-cream transition-colors"
+              className="font-sans text-[0.8rem] text-smoke underline underline-offset-4 hover:text-cream transition-colors"
             >
               {t("order.confirmed.backHome")}
             </LocaleLink>
@@ -654,15 +657,15 @@ export function OrderPage() {
         body={t("order.hero.body")}
       />
 
-      <section className="bg-deep border-t border-line py-20 md:py-28 px-6 md:px-14">
+      <section className="bg-dum-black border-t border-line py-20 md:py-28 px-6 md:px-14">
         <Reveal className="max-w-[720px] mx-auto">
           {loadState === "loading" && (
-            <p className="text-center font-sans text-muted-warm">{t("order.loadingMenu")}</p>
+            <p className="text-center font-sans text-smoke">{t("order.loadingMenu")}</p>
           )}
 
           {loadState === "error" && (
             <div className="text-center">
-              <p className="font-sans text-[0.96rem] text-muted-warm mb-8">
+              <p className="font-sans text-[0.96rem] text-smoke mb-8">
                 {t("order.loadError.body")}
               </p>
               {/* Retry comes FIRST, and is the primary action. The only escape
@@ -672,21 +675,21 @@ export function OrderPage() {
               <button
                 type="button"
                 onClick={() => setLoadAttempt((n) => n + 1)}
-                className="inline-flex items-center gap-3 border border-gold px-12 py-5 font-sans text-[0.8rem] uppercase tracking-[0.25em] text-gold transition-colors hover:bg-gold hover:text-black-ink"
+                className="inline-flex items-center gap-3 border border-gold px-12 py-5 font-sans text-sm uppercase tracking-[0.15em] font-medium text-gold transition-colors hover:bg-gold hover:text-charcoal"
               >
-                <RefreshCw size={18} aria-hidden="true" />
+                <RefreshCw size={18} strokeWidth={1.5} aria-hidden="true" />
                 <span>{t("order.tryAgain")}</span>
               </button>
-              <p className="mt-10 mb-5 font-sans text-[0.8rem] text-muted-warm">
+              <p className="mt-10 mb-5 font-sans text-[0.8rem] text-smoke">
                 {t("order.stillNotWorking")}
               </p>
               <a
                 href={buildWaLink("Hi Dhaka Kacchi — I'd like to order.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-4 bg-[#25D366] text-white px-16 py-6 font-sans text-[0.8rem] uppercase tracking-[0.25em] transition-all hover:-translate-y-0.5 hover:bg-[#1da851]"
+                className="inline-flex items-center gap-4 bg-gold text-charcoal px-16 py-6 font-sans text-sm uppercase tracking-[0.15em] font-medium transition-all hover:-translate-y-0.5 hover:bg-steam-gold active:translate-y-0 active:bg-pot-gold"
               >
-                <MessageCircle size={20} />
+                <BrandIcon name="chat" size={20} />
                 <span>{t("order.orderOnWhatsapp")}</span>
               </a>
             </div>
@@ -695,12 +698,12 @@ export function OrderPage() {
           {loadState === "ready" && (
             <form onSubmit={onSubmit} className="space-y-10">
               {cartNotice && (
-                <p className="border border-gold/40 bg-gold/[0.06] px-5 py-4 font-sans text-[0.85rem] leading-relaxed text-cream">
+                <p className="border border-line-strong bg-ember px-5 py-4 font-sans text-[0.85rem] leading-relaxed text-cream">
                   {cartNotice}
                 </p>
               )}
               {session.customer && (
-                <div className="flex items-center justify-between font-sans text-[0.78rem] text-muted-warm">
+                <div className="flex items-center justify-between font-sans text-[0.78rem] text-smoke">
                   <span>
                     {t("order.loggedInAs")}{" "}
                     <span className="text-cream">{session.customer.name}</span> (
@@ -709,7 +712,7 @@ export function OrderPage() {
                   <button
                     type="button"
                     onClick={session.logout}
-                    className="inline-flex min-h-11 items-center text-gold hover:text-gold-2 underline underline-offset-4"
+                    className="inline-flex min-h-11 items-center text-gold hover:text-steam-gold underline underline-offset-4"
                   >
                     {t("order.logout")}
                   </button>
@@ -717,19 +720,19 @@ export function OrderPage() {
               )}
 
               <fieldset id="order-items" tabIndex={-1} className="space-y-4 outline-none">
-                <legend className="font-sans text-[0.68rem] uppercase tracking-[0.3em] text-gold-3 mb-2">
+                <legend className="font-sans text-xs uppercase tracking-[0.2em] font-medium text-gold mb-2">
                   {t("order.yourItems")}
                 </legend>
                 {menu.map((item) => (
                   <div
                     key={item.sku}
-                    className="flex items-center justify-between gap-4 bg-surface border border-line px-6 py-5"
+                    className="flex items-center justify-between gap-4 bg-ember border border-line px-6 py-5"
                   >
                     <div className="text-left">
-                      <strong className="block font-serif font-normal text-cream text-lg">
+                      <strong className="block font-serif font-medium text-cream text-lg">
                         {item.name}
                       </strong>
-                      <span className="block font-sans text-[0.82rem] text-muted-warm mt-1">
+                      <span className="block font-sans text-[0.82rem] text-smoke mt-1">
                         {item.description}
                       </span>
                       <span className="block font-sans text-[0.82rem] text-gold mt-1">
@@ -765,7 +768,7 @@ export function OrderPage() {
                     </div>
                   </div>
                 ))}
-                <p className="font-sans text-[0.78rem] leading-[1.6] text-muted-warm">
+                <p className="font-sans text-[0.78rem] leading-[1.6] text-smoke">
                   {t("order.boxSizeNote")}
                 </p>
                 {problemFor("order-items") && (
@@ -776,7 +779,7 @@ export function OrderPage() {
               </fieldset>
 
               <fieldset className="space-y-4">
-                <legend className="font-sans text-[0.68rem] uppercase tracking-[0.3em] text-gold-3 mb-2">
+                <legend className="font-sans text-xs uppercase tracking-[0.2em] font-medium text-gold mb-2">
                   {t("order.deliverySaturday")}
                 </legend>
                 <select
@@ -790,13 +793,13 @@ export function OrderPage() {
                   className={`w-full ${inputClass}`}
                 >
                   {dates.map((d) => (
-                    <option key={d} value={d} className="bg-black-ink">
+                    <option key={d} value={d} className="bg-charcoal">
                       {formatDate(d)}
                     </option>
                   ))}
                 </select>
                 {dates.length === 0 && (
-                  <p className="font-sans text-sm text-muted-warm">
+                  <p className="font-sans text-sm text-smoke">
                     {t("order.noDates")}{" "}
                     <a
                       href={buildWaLink("Hi Dhaka Kacchi — I'd like to order.")}
@@ -818,7 +821,7 @@ export function OrderPage() {
                     tabIndex={-1}
                     className="space-y-4 outline-none"
                   >
-                    <legend className="font-sans text-[0.68rem] uppercase tracking-[0.3em] text-gold-3 mb-2">
+                    <legend className="font-sans text-xs uppercase tracking-[0.2em] font-medium text-gold mb-2">
                       {t("order.pickupOrDelivery")}
                     </legend>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -832,10 +835,10 @@ export function OrderPage() {
                             : "border-line hover:border-gold/40"
                         }`}
                       >
-                        <strong className="block font-serif font-normal text-cream text-lg">
+                        <strong className="block font-serif font-medium text-cream text-lg">
                           {t("order.freePickup")}
                         </strong>
-                        <span className="block font-sans text-[0.82rem] text-muted-warm mt-1">
+                        <span className="block font-sans text-[0.82rem] text-smoke mt-1">
                           {PICKUP_LABEL}
                         </span>
                       </button>
@@ -849,10 +852,10 @@ export function OrderPage() {
                             : "border-line hover:border-gold/40"
                         }`}
                       >
-                        <strong className="block font-serif font-normal text-cream text-lg">
+                        <strong className="block font-serif font-medium text-cream text-lg">
                           {t("order.homeDelivery")}
                         </strong>
-                        <span className="block font-sans text-[0.82rem] text-muted-warm mt-1">
+                        <span className="block font-sans text-[0.82rem] text-smoke mt-1">
                           {t("order.homeDeliverySubtitle")}
                         </span>
                       </button>
@@ -915,7 +918,7 @@ export function OrderPage() {
                         </div>
 
                         {quoteStatus === "checking" && (
-                          <p role="status" className="font-sans text-[0.85rem] text-muted-warm">
+                          <p role="status" className="font-sans text-[0.85rem] text-smoke">
                             {t("order.checkingPostalCode")}
                           </p>
                         )}
@@ -977,11 +980,11 @@ export function OrderPage() {
                   </fieldset>
                 </>
               ) : (
-                <p className="font-sans text-[0.85rem] text-muted-warm">{t("order.loginPrompt")}</p>
+                <p className="font-sans text-[0.85rem] text-smoke">{t("order.loginPrompt")}</p>
               )}
 
               <div className="flex items-center justify-between border-t border-line pt-6">
-                <span className="font-sans text-[0.82rem] text-muted-warm">
+                <span className="font-sans text-[0.82rem] text-smoke">
                   {itemCount}{" "}
                   {t(itemCount === 1 ? "order.itemsCountSingular" : "order.itemsCountPlural")} ·{" "}
                   {t("order.cashOnDelivery")}
@@ -989,7 +992,9 @@ export function OrderPage() {
                     ` · ${t("order.deliveryFeeSuffix", { fee: formatEuro(deliveryFeeCents) })}`}
                   {fulfillmentType === "pickup" && ` · ${t("order.freePickupSuffix")}`}
                 </span>
-                <strong className="font-serif text-cream text-2xl">{formatEuro(totalCents)}</strong>
+                <strong className="font-sans font-medium text-cream text-2xl">
+                  {formatEuro(totalCents)}
+                </strong>
               </div>
 
               {submitState === "error" && (
@@ -1009,9 +1014,9 @@ export function OrderPage() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-3 bg-[#25D366] text-white px-8 py-4 font-sans text-[0.78rem] uppercase tracking-[0.2em] transition-all hover:-translate-y-0.5 hover:bg-[#1da851]"
+                    className="inline-flex items-center gap-3 bg-gold text-charcoal px-8 py-4 font-sans text-sm uppercase tracking-[0.15em] font-medium transition-all hover:-translate-y-0.5 hover:bg-steam-gold active:translate-y-0 active:bg-pot-gold"
                   >
-                    <MessageCircle size={18} />
+                    <BrandIcon name="chat" size={20} />
                     <span>
                       {submitTimedOut ? t("order.checkWhatsapp") : t("order.orderOnWhatsapp")}
                     </span>
@@ -1029,7 +1034,7 @@ export function OrderPage() {
                         setSubmitError("");
                         setSubmitState("idle");
                       }}
-                      className="block font-sans text-[0.78rem] text-muted-warm underline underline-offset-4 hover:text-cream transition-colors"
+                      className="block font-sans text-[0.78rem] text-smoke underline underline-offset-4 hover:text-cream transition-colors"
                     >
                       {t("order.tryAgainAfterTimeout")}
                     </button>
@@ -1044,7 +1049,7 @@ export function OrderPage() {
               <button
                 type="submit"
                 disabled={session.isLoading || submitState === "submitting" || submitTimedOut}
-                className="w-full bg-gold text-black-ink px-9 py-5 font-sans text-[0.8rem] uppercase tracking-[0.25em] hover:bg-gold-2 active:bg-gold-3 active:text-cream transition-colors disabled:opacity-50"
+                className="w-full bg-gold text-charcoal px-9 py-5 font-sans text-sm uppercase tracking-[0.15em] font-medium hover:bg-steam-gold active:bg-pot-gold transition-colors disabled:opacity-50"
               >
                 {session.customer
                   ? submitState === "submitting"

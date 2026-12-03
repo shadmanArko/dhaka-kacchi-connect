@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BellRing, CalendarDays, CircleCheck, MailCheck, ShieldCheck } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { PageHero } from "@/components/sections/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { LocaleLink } from "@/components/layout/LocaleLink";
@@ -16,14 +16,14 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_SECONDS = 120;
 
 const BENEFITS = [
-  { Icon: BellRing, key: "subscribe.benefit1" },
-  { Icon: CalendarDays, key: "subscribe.benefit2" },
-  { Icon: ShieldCheck, key: "subscribe.benefit3" },
+  { icon: "calendar-saturday", key: "subscribe.benefit1" },
+  { icon: "handi", key: "subscribe.benefit2" },
+  { icon: "mail", key: "subscribe.benefit3" },
 ] as const;
 
-const panelClass = "mx-auto max-w-[560px] border border-line bg-surface px-8 py-10 text-center";
+const panelClass = "mx-auto max-w-[560px] border border-line bg-ember px-8 py-10 text-center";
 const buttonClass =
-  "bg-gold text-black-ink px-9 py-5 font-sans text-[0.75rem] uppercase tracking-[0.25em] hover:bg-gold-2 active:bg-gold-3 transition-colors disabled:opacity-60";
+  "bg-gold text-charcoal px-9 py-5 font-sans text-sm uppercase tracking-[0.15em] font-medium hover:bg-steam-gold active:bg-pot-gold transition-colors disabled:opacity-60";
 
 /**
  * Newsletter sign-up, with three modes picked by the URL:
@@ -141,15 +141,15 @@ export function SubscribePage({
         body={t("subscribe.hero.body")}
       />
 
-      <section className="border-t border-line bg-deep py-20 md:py-28 px-6 md:px-14">
+      <section className="border-t border-line bg-dum-black py-20 md:py-28 px-6 md:px-14">
         <Reveal className="mx-auto max-w-[680px] space-y-10">
           {/* --- Unsubscribe link from an email --- */}
           {unsubscribeToken && unsubState !== "done" && (
             <div className={panelClass}>
-              <h2 className="font-serif font-light text-cream text-2xl">
+              <h2 className="font-serif font-medium text-cream text-2xl">
                 {t("subscribe.unsub.title")}
               </h2>
-              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-muted-warm">
+              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-smoke">
                 {t("subscribe.unsub.body")}
               </p>
               {unsubState === "failed" && (
@@ -166,7 +166,7 @@ export function SubscribePage({
                 {unsubState === "working" ? t("subscribe.sending") : t("subscribe.unsub.confirm")}
               </button>
               <p className="mt-5 font-sans text-[0.8rem]">
-                <LocaleLink to="/" className="text-muted-warm underline underline-offset-4">
+                <LocaleLink to="/" className="text-smoke underline underline-offset-4">
                   {t("subscribe.unsub.keep")}
                 </LocaleLink>
               </p>
@@ -174,10 +174,10 @@ export function SubscribePage({
           )}
           {unsubscribeToken && unsubState === "done" && (
             <div className={panelClass} role="status">
-              <h2 className="font-serif font-light text-cream text-2xl">
+              <h2 className="font-serif font-medium text-cream text-2xl">
                 {t("subscribe.unsub.doneTitle")}
               </h2>
-              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-muted-warm">
+              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-smoke">
                 {t("subscribe.unsub.doneBody")}
               </p>
               <p className="mt-6 font-sans text-[0.8rem]">
@@ -190,22 +190,22 @@ export function SubscribePage({
 
           {/* --- Confirmation link from the confirmation email --- */}
           {confirmState === "working" && (
-            <p role="status" className="text-center font-sans text-muted-warm">
+            <p role="status" className="text-center font-sans text-smoke">
               {t("subscribe.confirming")}
             </p>
           )}
           {confirmState === "done" && (
             <div className={panelClass} role="status">
-              <CircleCheck className="mx-auto text-gold" size={44} strokeWidth={1.25} aria-hidden />
-              <h2 className="mt-5 font-serif font-light text-cream text-3xl">
+              <BrandIcon name="seal" size={48} className="mx-auto text-gold" />
+              <h2 className="mt-5 font-serif font-semibold text-cream text-3xl">
                 {t("subscribe.confirmedTitle")}
               </h2>
-              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-muted-warm">
+              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-smoke">
                 {t("subscribe.confirmed")}
               </p>
               <LocaleLink
                 to="/order"
-                className="mt-8 inline-flex items-center gap-4 border border-gold/40 px-9 py-[18px] font-sans text-[0.8rem] uppercase tracking-[0.25em] text-cream no-underline transition-all hover:-translate-y-0.5 hover:border-gold hover:text-gold"
+                className="mt-8 inline-flex items-center gap-4 border border-gold/40 px-9 py-[18px] font-sans text-sm uppercase tracking-[0.15em] font-medium text-cream no-underline transition-all hover:-translate-y-0.5 hover:border-gold hover:text-gold"
               >
                 <span>{t("subscribe.orderCta")}</span>
               </LocaleLink>
@@ -224,14 +224,9 @@ export function SubscribePage({
           {showForm && (
             <>
               <ul className="mx-auto grid max-w-[560px] gap-4">
-                {BENEFITS.map(({ Icon, key }) => (
+                {BENEFITS.map(({ icon, key }) => (
                   <li key={key} className="flex items-start gap-4 text-left">
-                    <Icon
-                      className="mt-0.5 shrink-0 text-gold"
-                      size={22}
-                      strokeWidth={1.4}
-                      aria-hidden
-                    />
+                    <BrandIcon name={icon} size={24} className="text-gold" />
                     <span className="font-sans text-[0.95rem] leading-[1.7] text-cream">
                       {t(key)}
                     </span>
@@ -249,7 +244,7 @@ export function SubscribePage({
               >
                 <label
                   htmlFor="email"
-                  className="mb-2 block font-sans text-[0.68rem] uppercase tracking-[0.3em] text-gold-3"
+                  className="mb-2 block font-sans text-xs uppercase tracking-[0.2em] font-medium text-gold"
                 >
                   {t("subscribe.emailLabel")}
                 </label>
@@ -269,7 +264,7 @@ export function SubscribePage({
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? "subscribe-error" : "subscribe-consent"}
                     placeholder={t("subscribe.emailPlaceholder")}
-                    className={`min-w-0 flex-1 border bg-gold/[0.06] px-6 py-5 font-sans text-base text-cream outline-none transition-colors placeholder:text-muted-warm focus:border-gold/50 sm:border-r-0 ${
+                    className={`min-w-0 flex-1 border bg-ember px-6 py-5 font-sans text-base text-cream outline-none transition-colors placeholder:text-smoke focus:border-gold/50 sm:border-r-0 ${
                       error ? "border-red-400" : "border-line-strong"
                     }`}
                   />
@@ -299,7 +294,7 @@ export function SubscribePage({
                 )}
                 <p
                   id="subscribe-consent"
-                  className="mt-4 font-sans text-[0.75rem] leading-[1.7] text-muted-warm"
+                  className="mt-4 font-sans text-[0.75rem] leading-[1.7] text-smoke"
                 >
                   {t("subscribe.consentPre")}{" "}
                   <LocaleLink to="/privacy" className="text-gold underline underline-offset-4">
@@ -314,14 +309,14 @@ export function SubscribePage({
           {/* --- After submitting: check your inbox --- */}
           {formState === "sent" && confirmState !== "done" && !unsubscribeToken && (
             <div className={panelClass} role="status">
-              <MailCheck className="mx-auto text-gold" size={44} strokeWidth={1.25} aria-hidden />
-              <h2 className="mt-5 font-serif font-light text-cream text-3xl">
+              <BrandIcon name="mail" size={48} className="mx-auto text-gold" />
+              <h2 className="mt-5 font-serif font-semibold text-cream text-3xl">
                 {t("subscribe.sentTitle")}
               </h2>
-              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-muted-warm">
+              <p className="mt-3 font-sans text-[0.92rem] leading-[1.8] text-smoke">
                 {t("subscribe.sentBody", { email: sentTo })}
               </p>
-              <p className="mt-2 font-sans text-[0.8rem] leading-[1.7] text-muted-warm">
+              <p className="mt-2 font-sans text-[0.8rem] leading-[1.7] text-smoke">
                 {t("subscribe.sentHint")}
               </p>
               {error && (
@@ -339,7 +334,7 @@ export function SubscribePage({
                   type="button"
                   disabled={resendSeconds > 0}
                   onClick={() => void submit(sentTo, true)}
-                  className="inline-flex min-h-11 items-center font-sans text-[0.8rem] text-gold underline underline-offset-4 disabled:text-muted-warm disabled:no-underline"
+                  className="inline-flex min-h-11 items-center font-sans text-[0.8rem] text-gold underline underline-offset-4 disabled:text-smoke disabled:no-underline"
                 >
                   {resendSeconds > 0
                     ? t("subscribe.resendIn", { seconds: resendSeconds })
@@ -352,7 +347,7 @@ export function SubscribePage({
                     setError("");
                     setEmail("");
                   }}
-                  className="inline-flex min-h-11 items-center font-sans text-[0.8rem] text-muted-warm underline underline-offset-4 hover:text-cream"
+                  className="inline-flex min-h-11 items-center font-sans text-[0.8rem] text-smoke underline underline-offset-4 hover:text-cream"
                 >
                   {t("subscribe.differentEmail")}
                 </button>
@@ -360,7 +355,7 @@ export function SubscribePage({
             </div>
           )}
 
-          <p className="text-center font-sans text-[0.68rem] uppercase tracking-[0.25em] text-muted-warm">
+          <p className="text-center font-sans text-xs uppercase tracking-[0.2em] font-medium text-smoke">
             {t("subscribe.footnote")}
           </p>
         </Reveal>

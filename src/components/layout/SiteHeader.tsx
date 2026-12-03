@@ -8,7 +8,8 @@ import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { useScrolled } from "@/hooks/useScrolled";
 import { useSession } from "@/hooks/useSession";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/photos/logo.webp";
+import logo from "@/assets/brand/dk-logo-primary-gold.svg";
+import icon from "@/assets/brand/dk-icon-gold.svg";
 
 export function SiteHeader() {
   const { t } = useTranslation();
@@ -77,10 +78,20 @@ export function SiteHeader() {
           "fixed top-0 inset-x-0 z-50 flex items-center justify-between px-6 md:px-12",
           "transition-[background,border-color,height] duration-300",
           scrolled
-            ? "h-[60px] bg-black-ink/95 border-b border-line backdrop-blur-md"
-            : "h-[72px] bg-transparent border-b border-transparent",
+            ? "h-16 bg-charcoal/95 border-b border-line backdrop-blur-md"
+            : "h-28 md:h-[120px] bg-transparent border-b border-transparent",
         )}
       >
+        {/* Brand logo rules (dk-brandtoolkit brand.md section 4): the full
+            logo is never shown under 120 px wide, and needs clear space equal
+            to the height of its "D" (~1/7 of its width) on every side. At the
+            top of the page the header is tall enough for that: 120 px wide
+            (74 px tall) in a 112 px header on phones, 136 px in 120 px from
+            md up - the same proportions as the toolkit's web-header template.
+            Once scrolled, the 64 px bar cannot hold the full logo at minimum
+            size, and the rule for that is to use the icon instead - always the
+            FULL handi, never the half pot cut out of the lockup. Both images
+            are the toolkit's SVGs, untouched. */}
         <LocaleLink
           to="/"
           aria-label={t("a11y.homeLink", { name: site.name })}
@@ -89,12 +100,16 @@ export function SiteHeader() {
           <img
             src={logo}
             alt={site.name}
-            width={640}
-            height={396}
-            className={cn(
-              "w-auto object-contain transition-[height] duration-300",
-              scrolled ? "h-12" : "h-16",
-            )}
+            width={800}
+            height={491}
+            className={cn("h-auto w-[120px] md:w-[136px]", scrolled && "hidden")}
+          />
+          <img
+            src={icon}
+            alt={site.name}
+            width={300}
+            height={411}
+            className={cn("h-10 w-auto", !scrolled && "hidden")}
           />
         </LocaleLink>
 
@@ -105,8 +120,8 @@ export function SiteHeader() {
               to={item.to}
               activeOptions={{ exact: true }}
               activeProps={{ className: "text-gold" }}
-              inactiveProps={{ className: "text-muted-warm hover:text-gold" }}
-              className="font-sans text-[0.72rem] uppercase tracking-[0.15em] transition-colors whitespace-nowrap"
+              inactiveProps={{ className: "text-smoke hover:text-gold" }}
+              className="font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium transition-colors whitespace-nowrap"
             >
               {t(item.labelKey)}
             </LocaleLink>
@@ -122,15 +137,15 @@ export function SiteHeader() {
               to="/orders"
               search={{ order: undefined }}
               activeProps={{ className: "text-gold" }}
-              inactiveProps={{ className: "text-muted-warm hover:text-gold" }}
-              className="font-sans text-[0.72rem] uppercase tracking-[0.15em] transition-colors whitespace-nowrap"
+              inactiveProps={{ className: "text-smoke hover:text-gold" }}
+              className="font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium transition-colors whitespace-nowrap"
             >
               {t("nav.myOrders")}
             </LocaleLink>
           )}
           <LocaleLink
             to={orderCTA.to}
-            className="inline-flex items-center gap-2 border border-gold text-gold px-6 py-2.5 font-sans text-[0.72rem] uppercase tracking-[0.15em] transition-colors hover:bg-gold hover:text-black-ink"
+            className="inline-flex items-center gap-2 border border-gold text-gold px-6 py-2.5 font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium transition-colors hover:bg-gold hover:text-charcoal"
           >
             {t(orderCTA.labelKey)}
           </LocaleLink>
@@ -145,7 +160,7 @@ export function SiteHeader() {
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? <X size={24} /> : <Menu size={24} />}
+          {open ? <X size={24} strokeWidth={1.5} /> : <Menu size={24} strokeWidth={1.5} />}
         </button>
       </header>
 
@@ -159,7 +174,7 @@ export function SiteHeader() {
         inert={!open}
         aria-hidden={!open}
         className={cn(
-          "fixed inset-0 z-40 md:hidden bg-black-ink/95 backdrop-blur-lg transition-opacity duration-300",
+          "fixed inset-0 z-40 md:hidden bg-charcoal/95 backdrop-blur-lg transition-opacity duration-300",
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
         )}
         onClick={() => closeMenu(true)}
@@ -174,7 +189,7 @@ export function SiteHeader() {
               key={item.to}
               to={item.to}
               onClick={() => setOpen(false)}
-              className="font-serif text-3xl text-cream hover:text-gold"
+              className="font-serif font-medium text-3xl text-cream hover:text-gold"
             >
               {t(item.labelKey)}
             </LocaleLink>
@@ -182,7 +197,7 @@ export function SiteHeader() {
           <LocaleLink
             to={orderCTA.to}
             onClick={() => setOpen(false)}
-            className="mt-4 border border-gold text-gold px-8 py-3 font-sans text-sm uppercase tracking-[0.2em] hover:bg-gold hover:text-black-ink"
+            className="mt-4 border border-gold text-gold px-8 py-3 font-sans text-sm font-medium uppercase tracking-[0.15em] hover:bg-gold hover:text-charcoal"
           >
             {t(orderCTA.labelKey)}
           </LocaleLink>

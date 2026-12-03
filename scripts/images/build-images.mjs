@@ -23,8 +23,7 @@ const OUT_DIR = path.resolve("src/assets/photos");
 const PHOTOS = {
   kacchi: [480, 800, 1313],
   "kacchi-and-borhani": [480, 800, 1200],
-  "borhani-2": [480, 900],
-  "borhani-3": [480, 900],
+  borhani: [480, 900],
 };
 
 // WebP q75 / AVIF q50 are visually equivalent for food photography (AVIF's
@@ -52,7 +51,8 @@ for (const [name, widths] of Object.entries(PHOTOS)) {
   }
 }
 
-// Logo, favicons and the social-share card, all derived from assets-src/logo.png.
+// Favicons, the social-share card and the email logo, rendered from the brand
+// toolkit SVGs in src/assets/brand/ (see build-logo.mjs).
 await buildLogo();
 
 console.log(

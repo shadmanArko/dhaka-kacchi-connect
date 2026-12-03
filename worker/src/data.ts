@@ -10,21 +10,21 @@ export type MenuItem = {
 export const MENU: MenuItem[] = [
   {
     sku: "kacchi_taster",
-    name: "Kacchi Biriyani — Taster Box (750ml)",
+    name: "Mutton Kacchi Biryani — Taster Box (750 ml)",
     priceCents: 999,
     description: "1 piece of mutton, 1 whole potato, fresh salad.",
   },
   {
     sku: "kacchi_regular",
-    name: "Kacchi Biriyani — Regular Box (1000ml)",
+    name: "Mutton Kacchi Biryani — Regular Box (1000 ml)",
     priceCents: 1500,
-    description: "2 pieces of mutton, 1 whole potato, fresh salad, homemade chutney.",
+    description: "2 pieces of mutton, 1 whole potato, fresh salad, free Tok-Jhal-Mishti Chutney.",
   },
   {
     sku: "borhani",
-    name: "Shahi Borhani (500ml)",
+    name: "Shahi Borhani (500 ml)",
     priceCents: 600,
-    description: "Traditional yogurt-based drink with mint and aromatic spices.",
+    description: "Cold spiced yoghurt drink with fresh mint and a little heat.",
   },
 ];
 
@@ -37,7 +37,9 @@ export const MENU_BY_SKU = new Map(MENU.map((item) => [item.sku, item]));
 // (Lidl's own press release naming the address, cross-checked against
 // OpenStreetMap/Nominatim geocoding), not an approximation.
 export const KITCHEN_LOCATION = {
-  label: "Leopoldplatz, Wedding — in front of Lidl",
+  // Customer-facing wording: the brand toolkit gives the exact spot only in the
+  // order confirmation, as the address - never "in front of Lidl".
+  label: "Müllerstraße 25, Leopoldplatz, Berlin-Wedding",
   street: "Müllerstraße",
   houseNumber: "25",
   postalCode: "13353",

@@ -1,7 +1,7 @@
 import i18n, { type Locale } from "@/lib/i18n";
 import { canonical, SITE_URL } from "@/lib/seo";
-import { site } from "@/content/site";
-import logo from "@/assets/photos/logo.webp";
+import { site, socialProfiles } from "@/content/site";
+import logo from "@/assets/brand/dk-logo-primary-gold.svg";
 
 /**
  * schema.org JSON-LD for the home page (Google's recommended structured-data
@@ -25,7 +25,7 @@ import logo from "@/assets/photos/logo.webp";
  */
 export function homeJsonLd(locale: Locale) {
   const t = i18n.getFixedT(locale);
-  const sameAs = Object.values(site.socials);
+  const sameAs = socialProfiles.map((p) => p.url);
   const logoUrl = new URL(logo, SITE_URL).toString();
 
   return {

@@ -29,12 +29,12 @@ export function getProducts(t: TFunction): Product[] {
     {
       number: "02",
       label: t("product.borhani.label"),
-      name: "",
+      name: t("product.borhani.name"),
       emphasis: t("product.borhani.emphasis"),
       subtitle: t("product.borhani.subtitle"),
       description: t("product.borhani.description"),
       tags: t("product.borhani.tags").split("|"),
-      image: { name: "borhani-3", alt: t("alt.product.borhani") },
+      image: { name: "borhani", alt: t("alt.product.borhani") },
     },
   ];
 }

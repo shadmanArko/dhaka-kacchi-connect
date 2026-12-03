@@ -8,14 +8,14 @@ import { createLink } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex items-center gap-4 font-sans text-[0.8rem] tracking-[0.25em] uppercase font-normal transition-all duration-300 no-underline";
+  "inline-flex items-center gap-4 font-sans text-sm tracking-[0.15em] uppercase font-medium transition-all duration-300 no-underline";
 
 const gold =
-  "bg-gold text-black-ink px-16 py-[22px] hover:-translate-y-0.5 hover:bg-gold-2 hover:shadow-[0_24px_60px_rgba(200,169,110,.35)] active:translate-y-0 active:bg-gold-3 active:text-cream";
+  "bg-gold text-charcoal px-16 py-[22px] hover:-translate-y-0.5 hover:bg-steam-gold active:translate-y-0 active:bg-pot-gold";
 const ghost =
   "border border-gold/40 text-cream px-9 py-[18px] hover:border-gold hover:text-gold hover:-translate-y-0.5 active:translate-y-0 active:bg-gold/15";
 const goldSmall =
-  "bg-gold text-black-ink px-12 py-4 hover:-translate-y-0.5 hover:bg-gold-2 active:translate-y-0 active:bg-gold-3 active:text-cream";
+  "bg-gold text-charcoal px-12 py-4 hover:-translate-y-0.5 hover:bg-steam-gold active:translate-y-0 active:bg-pot-gold";
 
 type Variant = "gold" | "ghost" | "goldSmall";
 const variants: Record<Variant, string> = { gold, ghost, goldSmall };

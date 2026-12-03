@@ -1,70 +1,43 @@
-// Builds every logo-derived asset from the single master, assets-src/logo.png
-// (gold artwork on a flat charcoal square). Called from build-images.mjs, so
-// `bun run images:build` regenerates the site logo, the favicons and the
-// social-share card together.
+// Builds every raster logo asset from the brand toolkit's official vector
+// files (dk-brandtoolkit, assets/logo/), which are committed unchanged in
+// src/assets/brand/. Called from build-images.mjs, so `bun run images:build`
+// regenerates them together with the photos; `bun run images:logo` runs just
+// this part.
 //
-// The master has no alpha channel, so the first job is to lift the artwork off
-// its background: each pixel is treated as gold blended over the background
-// colour, the blend ratio becomes alpha, and the colour is un-blended. The
-// result sits cleanly on the site's near-black theme with no visible box and
-// no CSS colour filter.
+// The site itself uses the SVGs directly (header, footer, structured data).
+// Only places that cannot take an SVG get a raster here:
+//   - public/favicon.ico + public/favicons/*  (browser tabs, home screens)
+//   - public/og-image.jpg                     (WhatsApp/Facebook link previews)
+//   - public/email-logo.png                   (newsletter + order emails)
+//
+// Brand rules that apply (brand.md section 4): never redraw, recolour or add
+// effects to the logo; the primary gold logo goes on Handi Charcoal #201D1E;
+// whenever the logo appears without words, use the full handi icon. To update
+// the logo, replace the SVGs with newer toolkit files and re-run - never edit
+// the SVGs by hand.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const MASTER = path.resolve("assets-src/logo.png");
-const PHOTOS_DIR = path.resolve("src/assets/photos");
+const BRAND_DIR = path.resolve("src/assets/brand");
+const LOGO_SVG = path.join(BRAND_DIR, "dk-logo-primary-gold.svg");
+// The favicon variant: the full handi on a Handi Charcoal square, already
+// padded by the toolkit for small sizes.
+const FAVICON_SVG = path.join(BRAND_DIR, "dk-icon-favicon-charcoal.svg");
 const PUBLIC_DIR = path.resolve("public");
 const FAVICON_DIR = path.join(PUBLIC_DIR, "favicons");
 
-// The site background (--black-ink in styles.css), used behind the icons.
-const SITE_BG = { r: 7, g: 7, b: 10 };
+// Handi Charcoal #201D1E - the brand ground (styles.css --charcoal).
+const CHARCOAL = { r: 0x20, g: 0x1d, b: 0x1e };
 
-async function cutOut() {
-  const { data, info } = await sharp(MASTER)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width, height } = info;
-  // Flat background: sample the corner.
-  const bg = [data[0], data[1], data[2]];
-  const dist = new Float32Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    const dr = data[i * 3] - bg[0];
-    const dg = data[i * 3 + 1] - bg[1];
-    const db = data[i * 3 + 2] - bg[2];
-    dist[i] = Math.hypot(dr, dg, db);
-  }
-  // Pixels that are clearly artwork define "fully opaque".
-  const strong = Array.from(dist)
-    .filter((d) => d > 60)
-    .sort((a, b) => a - b);
-  const full = strong[Math.floor(strong.length * 0.2)] ?? 150;
-
-  const out = Buffer.alloc(width * height * 4);
-  let minX = width,
-    minY = height,
-    maxX = 0,
-    maxY = 0;
-  for (let i = 0; i < width * height; i++) {
-    let a = Math.min(1, dist[i] / full);
-    if (a < 0.04) a = 0;
-    for (let c = 0; c < 3; c++) {
-      const p = data[i * 3 + c];
-      const v = a > 0 && a < 1 ? (p - (1 - a) * bg[c]) / a : p;
-      out[i * 4 + c] = Math.max(0, Math.min(255, Math.round(v)));
-    }
-    out[i * 4 + 3] = Math.round(a * 255);
-    if (a > 0.1) {
-      const x = i % width,
-        y = Math.floor(i / width);
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-  }
-  return { rgba: out, width, height, bbox: { minX, minY, maxX, maxY }, bg };
+// Render an SVG to a PNG buffer at a given pixel width. sharp rasterises at
+// the SVG's own size times density/72, so ask for enough density to land at
+// or above the target, then downscale - downscaling keeps edges crisp.
+async function renderSvg(file, width) {
+  const { width: svgWidth } = await sharp(file).metadata();
+  const density = Math.max(72, Math.ceil((72 * width) / svgWidth));
+  return sharp(file, { density }).resize({ width }).png().toBuffer();
 }
 
 function ico(pngs) {
@@ -89,52 +62,23 @@ function ico(pngs) {
 }
 
 export async function buildLogo() {
-  const { rgba, width, height, bbox } = await cutOut();
-  const pad = Math.round(width * 0.01);
-  const crop = (b, p) => ({
-    left: Math.max(0, b.minX - p),
-    top: Math.max(0, b.minY - p),
-    width: Math.min(width, b.maxX + p) - Math.max(0, b.minX - p) + 1,
-    height: Math.min(height, b.maxY + p) - Math.max(0, b.minY - p) + 1,
-  });
-  const art = () => sharp(rgba, { raw: { width, height, channels: 4 } });
-
-  // 1. The header/footer logo: the full lockup, tightly cropped, transparent.
-  const lockup = await art().extract(crop(bbox, pad)).png().toBuffer();
-  await sharp(lockup)
-    .resize({ width: 640 })
-    .webp({ quality: 92, alphaQuality: 100, effort: 6 })
-    .toFile(path.join(PHOTOS_DIR, "logo.webp"));
-
-  // The newsletter email header: same lockup as a PNG (email clients still
-  // handle PNG more reliably than WebP), 440 px wide, shown at 220 for retina.
-  await sharp(lockup)
-    .resize({ width: 440 })
-    .png({ compressionLevel: 9, palette: true, quality: 85 })
+  // 1. Email header logo: the full lockup, transparent PNG (email clients
+  // handle PNG more reliably than SVG or WebP), 440 px wide for retina,
+  // shown at 220. The email template puts it on a charcoal header.
+  const email = await renderSvg(LOGO_SVG, 440);
+  await sharp(email)
+    .png({ compressionLevel: 9, palette: true, quality: 90 })
     .toFile(path.join(PUBLIC_DIR, "email-logo.png"));
 
-  // 2. The icon: just the pot and steam (the wordmark is unreadable at 16 px).
-  // The pot is the left-hand block of the lockup, left of the "D".
-  const potRight = Math.round(bbox.minX + (bbox.maxX - bbox.minX) * 0.2);
-  const potBox = { minX: bbox.minX, minY: bbox.minY, maxX: potRight, maxY: bbox.maxY };
-  // Reduce the box to the pot's own rows (it ends above "BERLIN" and its rule).
-  const potCrop = crop(potBox, pad);
-  potCrop.height = Math.round((bbox.maxY - bbox.minY) * 0.84);
-  const pot = await art().extract(potCrop).png().toBuffer();
-  const potMeta = await sharp(pot).metadata();
-  const side = Math.round(Math.max(potMeta.width, potMeta.height) * 1.2);
-  const square = await sharp({
-    create: { width: side, height: side, channels: 4, background: { ...SITE_BG, alpha: 1 } },
-  })
-    .composite([{ input: pot, gravity: "center" }])
-    .png()
-    .toBuffer();
-
+  // 2. Favicons: the toolkit's charcoal favicon square at every size the
+  // site's <head> and home-screen icons ask for.
   await mkdir(FAVICON_DIR, { recursive: true });
   const sizes = [16, 32, 48, 64, 128, 180, 192, 512];
   const pngs = {};
   for (const s of sizes) {
-    pngs[s] = await sharp(square).resize(s, s).png({ compressionLevel: 9 }).toBuffer();
+    pngs[s] = await sharp(await renderSvg(FAVICON_SVG, s))
+      .png({ compressionLevel: 9 })
+      .toBuffer();
     await writeFile(path.join(FAVICON_DIR, `icon-${s}.png`), pngs[s]);
   }
   await writeFile(path.join(FAVICON_DIR, "apple-touch-icon.png"), pngs[180]);
@@ -145,15 +89,18 @@ export async function buildLogo() {
     ico([16, 32, 48].map((s) => ({ size: s, buf: pngs[s] }))),
   );
 
-  // 3. The social-share card (WhatsApp, Facebook, LinkedIn): 1200x630, the
-  // lockup centred on the brand's own charcoal.
-  const card = await sharp(lockup).resize({ height: 440, fit: "inside" }).toBuffer();
-  await sharp({
-    create: { width: 1200, height: 630, channels: 3, background: { r: 31, g: 29, b: 30 } },
-  })
+  // 3. Social-share card (WhatsApp, Facebook, LinkedIn): 1200x630, the
+  // primary logo centred on Handi Charcoal. 560 px wide leaves far more than
+  // the required clear space (the height of the "D") on every side.
+  const card = await renderSvg(LOGO_SVG, 560);
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: CHARCOAL } })
     .composite([{ input: card, gravity: "center" }])
     .jpeg({ quality: 90, mozjpeg: true })
     .toFile(path.join(PUBLIC_DIR, "og-image.jpg"));
+}
 
-  return { lockup, square };
+// `bun run images:logo` - run on its own without re-encoding every photo.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await buildLogo();
+  console.log("wrote favicons, og-image.jpg and email-logo.png from src/assets/brand/");
 }

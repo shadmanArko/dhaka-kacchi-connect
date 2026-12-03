@@ -10,7 +10,7 @@ import { api, ApiError } from "@/lib/api";
 type Mode = "set" | "request" | "requestSent" | "done";
 
 const submitClass =
-  "w-full bg-gold text-black-ink px-9 py-5 font-sans text-[0.8rem] uppercase tracking-[0.25em] hover:bg-gold-2 transition-colors disabled:opacity-50";
+  "w-full bg-gold text-charcoal px-9 py-5 font-sans text-sm uppercase tracking-[0.15em] font-medium hover:bg-steam-gold transition-colors disabled:opacity-50";
 
 /**
  * Reached from the emailed reset link (`?token=...`). An expired or used link
@@ -77,14 +77,14 @@ export function ResetPasswordPage({ token }: { token?: string }) {
         title={<>{t("resetPassword.title")}</>}
         body={t("resetPassword.body")}
       />
-      <section className="bg-deep border-t border-line py-20 md:py-28 px-6 md:px-14">
+      <section className="bg-dum-black border-t border-line py-20 md:py-28 px-6 md:px-14">
         <Reveal className="max-w-[480px] mx-auto">
           {mode === "done" && (
             <div className="text-center space-y-6">
-              <p className="font-sans text-[0.96rem] text-muted-warm">{t("resetPassword.done")}</p>
+              <p className="font-sans text-[0.96rem] text-smoke">{t("resetPassword.done")}</p>
               <LocaleLink
                 to="/order"
-                className="inline-flex items-center gap-4 font-sans text-[0.8rem] tracking-[0.25em] uppercase font-normal transition-all duration-300 no-underline border border-gold/40 text-cream px-9 py-[18px] hover:border-gold hover:text-gold hover:-translate-y-0.5"
+                className="inline-flex items-center gap-4 font-sans text-sm tracking-[0.15em] uppercase font-medium transition-all duration-300 no-underline border border-gold/40 text-cream px-9 py-[18px] hover:border-gold hover:text-gold hover:-translate-y-0.5"
               >
                 <span>{t("resetPassword.goToOrder")}</span>
               </LocaleLink>
@@ -128,7 +128,7 @@ export function ResetPasswordPage({ token }: { token?: string }) {
 
           {mode === "request" && (
             <form onSubmit={onRequestLink} className="space-y-5">
-              <p className="font-sans text-[0.9rem] leading-[1.8] text-muted-warm">
+              <p className="font-sans text-[0.9rem] leading-[1.8] text-smoke">
                 {error || t("resetPassword.missingToken")}
               </p>
               <TextField
@@ -153,10 +153,10 @@ export function ResetPasswordPage({ token }: { token?: string }) {
 
           {mode === "requestSent" && (
             <div className="text-center space-y-4">
-              <p className="font-serif font-light text-cream text-2xl">
+              <p className="font-serif font-medium text-cream text-2xl">
                 {t("auth.forgot.sentTitle")}
               </p>
-              <p className="font-sans text-[0.9rem] leading-[1.8] text-muted-warm">
+              <p className="font-sans text-[0.9rem] leading-[1.8] text-smoke">
                 {t("auth.forgot.sentBody")}
               </p>
             </div>

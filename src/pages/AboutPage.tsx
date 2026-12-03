@@ -54,7 +54,7 @@ export function AboutPage() {
         }
         paragraphs={[t("about.story2.p1"), t("about.story2.p2"), t("about.story2.p3")]}
         quote={t("about.story2.quote")}
-        image={{ name: "borhani-2", alt: t("alt.about.borhani") }}
+        image={{ name: "borhani", alt: t("alt.about.borhani") }}
         badge={{ value: t("about.story2.badgeValue"), label: t("about.story2.badgeLabel") }}
       />
 
@@ -68,13 +68,13 @@ export function AboutPage() {
         cards={getValues(t)}
       />
 
-      <section className="border-t border-line bg-black-ink py-24 md:py-32 px-6 md:px-14 text-center">
+      <section className="border-t border-line bg-charcoal py-24 md:py-32 px-6 md:px-14 text-center">
         <Reveal className="max-w-[900px] mx-auto">
           <Eyebrow className="mb-7">{t("about.mission.eyebrow")}</Eyebrow>
-          <blockquote className="font-serif font-light italic text-cream leading-[1.5] text-[clamp(1.6rem,3vw,2.6rem)] border-l-2 border-gold pl-10 text-left mb-8">
+          <blockquote className="font-serif font-normal italic text-cream leading-[1.5] text-[clamp(1.6rem,3vw,2.6rem)] border-l-2 border-gold pl-10 text-left mb-8">
             {t("about.mission.quote")}
           </blockquote>
-          <cite className="not-italic font-sans text-[0.68rem] uppercase tracking-[0.3em] text-gold-3">
+          <cite className="not-italic font-sans text-xs uppercase tracking-[0.2em] font-medium text-gold">
             {t("about.mission.cite")}
           </cite>
         </Reveal>

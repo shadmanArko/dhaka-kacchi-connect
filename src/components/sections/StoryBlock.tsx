@@ -34,7 +34,7 @@ export function StoryBlock({
     <section
       className={cn(
         "border-t border-line py-24 md:py-32 px-6 md:px-14",
-        background === "deep" ? "bg-deep" : "bg-black-ink",
+        background === "deep" ? "bg-dum-black" : "bg-charcoal",
       )}
     >
       <div
@@ -49,14 +49,14 @@ export function StoryBlock({
             name={image.name}
             alt={image.alt}
             sizes="(min-width: 1312px) 552px, (min-width: 768px) 42vw, 100vw"
-            className="block w-full aspect-[4/3] object-cover border border-line rounded-[2px]"
+            className="block w-full aspect-[4/3] object-cover border border-line"
           />
           {badge && (
-            <div className="absolute -bottom-6 -right-6 bg-surface border border-gold px-7 py-5 text-center z-[2]">
-              <span className="block font-serif text-[2.2rem] text-gold leading-none">
+            <div className="absolute -bottom-6 -right-6 bg-ember border border-gold px-7 py-5 text-center z-[2]">
+              <span className="block font-serif font-semibold text-[2.2rem] text-gold leading-none">
                 {badge.value}
               </span>
-              <small className="font-sans text-[0.62rem] uppercase tracking-[0.15em] text-muted-warm">
+              <small className="font-sans text-xs uppercase tracking-[0.2em] font-medium text-smoke">
                 {badge.label}
               </small>
             </div>
@@ -67,7 +67,7 @@ export function StoryBlock({
           <Eyebrow>{eyebrow}</Eyebrow>
           <SectionTitle className="mb-6">{title}</SectionTitle>
           {paragraphs.map((p, i) => (
-            <p key={i} className="font-sans text-[0.95rem] leading-[2] text-muted-warm mb-5">
+            <p key={i} className="font-sans text-[0.95rem] leading-[2] text-smoke mb-5">
               {p}
             </p>
           ))}

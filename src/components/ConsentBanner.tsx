@@ -41,14 +41,14 @@ export function ConsentBanner() {
     <div
       role="region"
       aria-label={t("a11y.cookieConsent")}
-      className="fixed inset-x-0 bottom-0 z-[45] border-t border-line bg-black-ink/97 backdrop-blur-sm px-6 py-6 md:px-10"
+      className="fixed inset-x-0 bottom-0 z-[45] border-t border-line bg-charcoal/97 backdrop-blur-sm px-6 py-6 md:px-10"
     >
       <div className="mx-auto flex max-w-[900px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-sans text-[0.82rem] leading-[1.7] text-muted-warm">
+        <p className="font-sans text-[0.82rem] leading-[1.7] text-smoke">
           {t("consent.text")}{" "}
           <LocaleLink
             to="/privacy"
-            className="text-gold underline underline-offset-4 hover:text-gold-2"
+            className="text-gold underline underline-offset-4 hover:text-steam-gold"
           >
             {t("consent.learnMore")}
           </LocaleLink>
@@ -58,14 +58,14 @@ export function ConsentBanner() {
           <button
             type="button"
             onClick={reject}
-            className="flex-1 border border-line px-6 py-3 font-sans text-[0.72rem] uppercase tracking-[0.2em] text-cream transition-colors hover:border-gold/50 sm:flex-none"
+            className="flex-1 border border-line px-6 py-3 font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium text-cream transition-colors hover:border-gold/50 sm:flex-none"
           >
             {t("consent.reject")}
           </button>
           <button
             type="button"
             onClick={accept}
-            className="flex-1 bg-gold px-6 py-3 font-sans text-[0.72rem] uppercase tracking-[0.2em] text-black-ink transition-colors hover:bg-gold-2 sm:flex-none"
+            className="flex-1 bg-gold px-6 py-3 font-sans text-[0.8125rem] uppercase tracking-[0.15em] font-medium text-charcoal transition-colors hover:bg-steam-gold sm:flex-none"
           >
             {t("consent.accept")}
           </button>

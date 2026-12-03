@@ -31,7 +31,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
     <div className="min-w-0 space-y-1.5">
       <label
         htmlFor={id}
-        className="block font-sans text-[0.68rem] uppercase tracking-[0.3em] text-gold-3"
+        className="block font-sans text-xs uppercase tracking-[0.2em] font-medium text-gold"
       >
         {label}
       </label>
@@ -44,7 +44,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
           onChange={(e) => onValueChange(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`w-full min-w-0 bg-gold/[0.06] border px-4 py-4 font-sans text-base text-cream outline-none transition-colors placeholder:text-muted-warm focus:border-gold/50 ${
+          className={`w-full min-w-0 bg-ember border px-4 py-4 font-sans text-base text-cream outline-none transition-colors placeholder:text-smoke focus:border-gold/50 ${
             error ? "border-red-400" : "border-line-strong"
           } ${trailing ? "pr-14" : ""} ${sensitive ? "ph-no-capture" : ""} ${className ?? ""}`}
         />
@@ -55,7 +55,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="font-sans text-[0.78rem] text-muted-warm">
+        <p id={`${id}-hint`} className="font-sans text-[0.78rem] text-smoke">
           {hint}
         </p>
       ) : null}

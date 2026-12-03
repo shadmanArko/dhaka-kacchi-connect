@@ -10,10 +10,17 @@
    typographic quotes/dashes, the euro sign). Anything outside it falls
    back to the stack in --font-serif / --font-sans below.
    All three are variable fonts, with the weight axis cut down to the
-   range the site actually uses (serif 300-400, sans 300-600; check with
-   `grep -rE "font-(light|normal|medium|semibold)"` before adding a bolder
-   weight) and, for DM Sans, its optical-size axis kept. Files are
-   fingerprinted by Vite, so they cache for a year (see public/.htaccess).
+   range the brand uses. Brand toolkit (dk-brandtoolkit, brand.md section 6):
+     Cormorant Garamond 600 headlines, 500 subheads/dish names, 400 italic
+       for emphasis words. Never 300. -> files cover 400-600.
+     DM Sans 400 body, 500 labels/buttons/prices. -> file covers 300-600
+       (semibold is used by the admin panel only).
+   The Cormorant files were cut from the toolkit's full variable TTFs
+   (assets/fonts/CormorantGaramond-*VariableFont_wght.ttf) with fontTools:
+   subset to the unicode-range below, then the wght axis limited to 400-600.
+   A weight outside a file's range is faked by the browser - check with
+   `grep -rE "font-(light|normal|medium|semibold)"` before adding one. Files
+   are fingerprinted by Vite, so they cache for a year (see public/.htaccess).
    The two above-the-fold faces (serif roman, sans) are <link rel=preload>ed
    in routes/__root.tsx; keep both in step if a file is renamed.
    font-display: swap shows text immediately in the fallback face.
@@ -21,18 +28,22 @@
 @font-face {
   font-family: "Cormorant Garamond";
   font-style: normal;
-  font-weight: 300 400;
+  font-weight: 400 600;
   font-display: swap;
   src: url("./assets/fonts/cormorant-garamond-latin-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Cormorant Garamond";
   font-style: italic;
-  font-weight: 300 400;
+  font-weight: 400 600;
   font-display: swap;
   src: url("./assets/fonts/cormorant-garamond-latin-italic.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "DM Sans";
@@ -40,58 +51,77 @@
   font-weight: 300 600;
   font-display: swap;
   src: url("./assets/fonts/dm-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ============================================================
    DHAKA KACCHI BERLIN — Design System
-   Tokens ported 1:1 from Old/css/style.css and exposed to
-   Tailwind v4 via @theme inline.
+   Colours are the brand toolkit's tokens, 1:1 (dk-brandtoolkit,
+   tokens.json / brand.md section 5), under the toolkit's own names, so any
+   class here can be checked straight against the guideline's colour table
+   and its allowed text/background pairs. Never add a colour that is not in
+   the toolkit; never use a tint or shade of one (opacity on gold for
+   hairlines is the one sanctioned exception, see --line).
+   Proportion on any page: ~60% charcoal family (charcoal, dum-black, ember),
+   ~25% cream/neutrals, ~10% gold family, maroon 10% max.
    ============================================================ */
 
 :root {
-  /* Brand palette (converted from hex to oklch) */
-  --black-ink: oklch(0.06 0.006 275);         /* #07070A */
-  --deep:      oklch(0.09 0.008 80);          /* #0F0E0B */
-  --surface:   oklch(0.13 0.011 80);          /* #161510 */
-  --gold:      oklch(0.74 0.084 82);          /* #C8A96E */
-  --gold-2:    oklch(0.87 0.055 82);          /* #E4CEAA */
-  /* gold-3 and muted-warm were raised to L=0.58 for WCAG AA. At their previous
-     lightness they measured 3.03:1 and 3.49:1 against these backgrounds -
-     under the 4.5:1 needed for normal text, and none of their usages are large
-     enough for the 3:1 large-text exemption (all 10-15px). They now measure
-     4.63:1 and 4.69:1 at worst. NB: the hex comments here are the REAL
-     rendered values; the previous ones were stale and understated the gap. */
-  --gold-3:    oklch(0.58 0.11 78);           /* #9E711E */
-  --cream:     oklch(0.93 0.036 85);          /* #F0E6D0 */
-  --muted-warm: oklch(0.58 0.024 78);         /* #82796B */
-  /* Decorative hairline - dividers and section rules. Deliberately still
-     subtle: WCAG 1.4.11's 3:1 covers the boundary of a CONTROL, not ornament,
-     and raising this globally would triple the visual weight of every rule on
-     the site. Form fields use --line-strong instead. */
-  --line:      oklch(0.74 0.084 82 / 0.18);
-  /* Control boundaries - inputs, selects, textareas. 3.22:1 composited, which
-     clears 1.4.11. At --line's 0.18 alpha a form field's edge measured 1.27:1
-     and was very nearly invisible against the page. */
-  --line-strong: oklch(0.74 0.084 82 / 0.55);
+  /* Grounds - charcoal family */
+  --charcoal: #201d1e; /* Handi Charcoal: THE background everywhere */
+  --dum-black: #161314; /* alternate sections, footer, photo scrims; never the main ground */
+  --ember: #2b2627; /* raised surfaces on charcoal: cards, inputs, menu blocks */
 
-  /* shadcn tokens (kept, mapped to brand) */
-  --radius: 0.125rem;
-  --background: var(--black-ink);
+  /* Gold family */
+  --gold: #c9a04d; /* Wordmark Gold: headlines, eyebrows, links, rules, icons, primary buttons */
+  --steam-gold: #d6a349; /* hover / highlight only */
+  --pot-gold: #bc8f32; /* large gold fills, button pressed state; as TEXT only at large sizes */
+  --deep-ghee: #7a5a1c; /* gold-family text/icons on cream or ivory - never on dark */
+
+  /* Neutrals */
+  --cream: #f3ebdd; /* Basmati Cream: text on dark */
+  --ivory: #faf6ee; /* light print / email body */
+  --smoke: #a89f92; /* secondary text on dark (6.40:1 on charcoal, 5.70:1 on ember) */
+  --smoke-dark: #6b6258; /* secondary text on cream/ivory - never on dark */
+
+  /* The only accent - offer and price panels, Eid. <=10% of any layout.
+     Never as text on charcoal (1.25:1). */
+  --maroon: #5a1717;
+
+  /* Website form errors only, never marketing. 4.27:1 on charcoal, so pair it
+     with an icon or use 18px+. */
+  --error: #e5484d;
+
+  /* Hairlines - the toolkit's 1px gold rule at 25% opacity ("quiet line").
+     Deliberately subtle: WCAG 1.4.11's 3:1 covers the boundary of a CONTROL,
+     not ornament. Form fields use --line-strong instead. */
+  --line: rgb(201 160 77 / 0.25);
+  /* Control boundaries - inputs, selects, textareas. Same gold at 60%, which
+     composites to 3.35:1 on charcoal, 3.14:1 on ember and 3.49:1 on dum-black,
+     so it clears WCAG 1.4.11's 3:1 on every ground (55% measured 2.86:1 on
+     ember - the admin panel's cards). At --line's 25% a form field's edge
+     measures ~1.6:1 and is nearly invisible. */
+  --line-strong: rgb(201 160 77 / 0.6);
+
+  /* shadcn tokens (kept for the admin panel's primitives, mapped to brand) */
+  --radius: 0.125rem; /* 2px: the toolkit allows it for form inputs only */
+  --background: var(--charcoal);
   --foreground: var(--cream);
-  --card: var(--surface);
+  --card: var(--ember);
   --card-foreground: var(--cream);
-  --popover: var(--surface);
+  --popover: var(--ember);
   --popover-foreground: var(--cream);
   --primary: var(--gold);
-  --primary-foreground: var(--black-ink);
-  --secondary: var(--deep);
+  --primary-foreground: var(--charcoal);
+  --secondary: var(--dum-black);
   --secondary-foreground: var(--cream);
-  --muted: var(--surface);
-  --muted-foreground: var(--muted-warm);
-  --accent: var(--surface);
+  --muted: var(--ember);
+  --muted-foreground: var(--smoke);
+  --accent: var(--ember);
   --accent-foreground: var(--gold);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: var(--error);
   --destructive-foreground: var(--cream);
   --border: var(--line);
   /* Control boundary, not ornament - see --line-strong. This is what the
@@ -101,19 +131,24 @@
 }
 
 .dark {
-  --background: var(--black-ink);
+  --background: var(--charcoal);
   --foreground: var(--cream);
 }
 
 @theme inline {
-  --color-black-ink: var(--black-ink);
-  --color-deep: var(--deep);
-  --color-surface: var(--surface);
+  --color-charcoal: var(--charcoal);
+  --color-dum-black: var(--dum-black);
+  --color-ember: var(--ember);
   --color-gold: var(--gold);
-  --color-gold-2: var(--gold-2);
-  --color-gold-3: var(--gold-3);
+  --color-steam-gold: var(--steam-gold);
+  --color-pot-gold: var(--pot-gold);
+  --color-deep-ghee: var(--deep-ghee);
   --color-cream: var(--cream);
-  --color-muted-warm: var(--muted-warm);
+  --color-ivory: var(--ivory);
+  --color-smoke: var(--smoke);
+  --color-smoke-dark: var(--smoke-dark);
+  --color-maroon: var(--maroon);
+  --color-error: var(--error);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
@@ -142,15 +177,19 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
+  * {
+    border-color: var(--color-border);
+  }
 
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+  }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-weight: 300;
+    font-weight: 400; /* brand: DM Sans 400 body; never lighter */
     overflow-x: hidden;
   }
 
@@ -189,7 +228,9 @@
 @utility reveal {
   opacity: 0;
   transform: translateY(28px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s ease;
 }
 @utility reveal-visible {
   opacity: 1;
@@ -198,24 +239,35 @@
 
 /* Keyframes ported from Old/ */
 @keyframes dk-fade-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes dk-ring-pulse {
-  0%, 100% { opacity: 0.4; }
-  50%      { opacity: 0.9; }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes dk-img-zoom {
-  from { transform: scale(1); }
-  to   { transform: scale(1.06); }
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
 }
 
-@utility animate-fade-up { animation: dk-fade-up 1s ease-out forwards; }
-@utility animate-ring-pulse { animation: dk-ring-pulse 6s ease-in-out infinite; }
-@utility animate-img-zoom { animation: dk-img-zoom 12s ease-in-out infinite alternate; }
+@utility animate-fade-up {
+  animation: dk-fade-up 1s ease-out forwards;
+}
+@utility animate-img-zoom {
+  animation: dk-img-zoom 12s ease-in-out infinite alternate;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
